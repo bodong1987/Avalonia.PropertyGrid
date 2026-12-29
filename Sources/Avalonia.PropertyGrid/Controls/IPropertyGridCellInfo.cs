@@ -96,10 +96,10 @@ public interface IPropertyGridCellInfo : IPropertyGridCellInfoContainer
     object? Target { get; }
 
     /// <summary>
-    /// Gets the container.
+    /// Gets the container control of the view that owns this cell.
     /// </summary>
     /// <value>The container.</value>
-    Expander? Container { get; }
+    Control? Container { get; }
 
     /// <summary>
     /// Gets or sets a value indicating whether this instance is visible.
@@ -121,6 +121,12 @@ public interface IPropertyGridCellInfo : IPropertyGridCellInfoContainer
     /// Removes the property changed observer.
     /// </summary>
     void RemovePropertyChangedObserver();
+
+    /// <summary>
+    /// Updates the highlighted text of the name/header control.
+    /// </summary>
+    /// <param name="filterText">The filter text.</param>
+    void UpdateHighlightedText(string? filterText);
 }
 
 /// <summary>

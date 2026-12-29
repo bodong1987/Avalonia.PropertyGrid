@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Diagnostics;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.PropertyGrid.Utils;
+using Avalonia.VisualTree;
 
 namespace Avalonia.PropertyGrid.Controls.Implements;
 
@@ -62,7 +66,12 @@ internal class PropertyGridCellInfo : PropertyGridCellInfoContainer, IPropertyGr
 
     public object? Target { get; set; }
 
-    public Expander? Container { get; set; }
+    public Control? Container { get; set; }
+
+    /// <summary>
+    /// Gets or sets the row container used by tree-like views.
+    /// </summary>
+    public Control? RowContainer { get; set; }
 
     public ICellEditFactory? Factory => Context?.Factory;
 
@@ -93,6 +102,11 @@ internal class PropertyGridCellInfo : PropertyGridCellInfoContainer, IPropertyGr
                 if (Container != null && CellEdit == null && NameControl == null)
                 {
                     Container.IsVisible = value;
+                }
+
+                if (RowContainer != null)
+                {
+                    RowContainer.IsVisible = value;
                 }
 
                 field = value;
@@ -137,6 +151,30 @@ internal class PropertyGridCellInfo : PropertyGridCellInfoContainer, IPropertyGr
                 n.PropertyChanged -= OnPropertyChanged;
             }
         }
+    }
+
+    /// <inheritdoc />
+    public void UpdateHighlightedText(string? filterText)
+    {
+        if (NameControl is TextBlock nameTextBlock)
+        {
+            nameTextBlock.UpdateHighlightedText(filterText);
+        }
+
+        if (Container == null)
+        {
+            return;
+        }
+
+        var header = (Container as HeaderedContentControl)?.Header ?? (Container as HeaderedItemsControl)?.Header;
+        if (header is TextBlock headerTextBlock)
+        {
+            headerTextBlock.UpdateHighlightedText(filterText);
+            return;
+        }
+
+        var textBlock = Container.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault();
+        textBlock?.UpdateHighlightedText(filterText);
     }
 
     private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)

@@ -40,5 +40,8 @@
   "ReadOnly": "只读",
   "Readonly": "只读",
   "MainOptionSettingsTooltip": "选择你的显示模式和使用一些快捷功能",
-  "Copy": "复制"
+  "Copy": "复制",
+  "View": "视图",
+  "Tiled": "平铺视图",
+  "TreeView": "树形视图"
 }

@@ -35,8 +35,11 @@
   "LayoutStyle": "Стиль раскладки",
   "ExpandAll": "Развернуть все",
   "CollapseAll": "Свернуть все",
-  "Tree" : "Дерево",
+  "Tree": "Дерево",
   "Inline": "Список",
-  "Builtin" : "По-умолчанию",
-  "Alphabetic": "По алфавиту"
+  "Builtin": "По-умолчанию",
+  "Alphabetic": "По алфавиту",
+  "View": "Вид",
+  "Tiled": "Плитка",
+  "TreeView": "Дерево"
 }

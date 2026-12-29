@@ -1,4 +1,5 @@
 ﻿using System;
+using Avalonia.PropertyGrid.Controls;
 using Avalonia.PropertyGrid.ViewModels;
 using PropertyModels.ComponentModel;
 
@@ -28,4 +29,9 @@ public static class PropertyGridEnumValuesHelper
     /// All values of the PropertyGridOrderStyle enum.
     /// </summary>
     public static readonly Array PropertyGridOrderStyleValues = Enum.GetValues(typeof(PropertyGridOrderStyle));
+
+    /// <summary>
+    /// All values of the PropertyGridViewType enum.
+    /// </summary>
+    public static readonly Array PropertyGridViewTypeValues = Enum.GetValues(typeof(PropertyGridViewType));
 }

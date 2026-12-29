@@ -65,6 +65,16 @@ public interface IPropertyGrid: INotifyPropertyChanged, IDisposable
     PropertyGridLayoutStyle LayoutStyle { get; set; }
 
     /// <summary>
+    /// Gets or sets the active view type.
+    /// </summary>
+    PropertyGridViewType ViewType { get; set; }
+
+    /// <summary>
+    /// Gets the active view.
+    /// </summary>
+    IPropertyGridView? View { get; }
+
+    /// <summary>
     /// is Auto Name Width, auto width of name column
     /// </summary>
     bool IsAutoNameWidth { get; set; }

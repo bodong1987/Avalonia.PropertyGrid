@@ -98,6 +98,7 @@ public class ExpandableCellEditFactory : AbstractCellEditFactory
         propertyGrid.IsQuickFilterVisible = false;
         propertyGrid.IsTitleVisible = false;
         propertyGrid.IsAutoNameWidth = context.Root.IsAutoNameWidth;
+        propertyGrid.ViewType = context.Root.ViewType;
         propertyGrid.DataContext = null;
 
         border.Child = propertyGrid;

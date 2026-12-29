@@ -17,5 +17,8 @@
   "RemoveElement": "Remove this element",
   "AppendNewElement": "Append a new element",
   "ClearAllElements": "Clear this list",
-  "MainOptionSettingsTooltip": "Choose your display mode and use some shortcuts"
+  "MainOptionSettingsTooltip": "Choose your display mode and use some shortcuts",
+  "View": "View",
+  "Tiled": "Tiled",
+  "TreeView": "Tree View"
 }

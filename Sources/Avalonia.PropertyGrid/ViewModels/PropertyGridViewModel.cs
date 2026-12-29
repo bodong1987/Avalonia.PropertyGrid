@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
 using Avalonia.PropertyGrid.Controls;
+using Avalonia.PropertyGrid.Services;
 using Avalonia.PropertyGrid.Controls.Factories.Builtins;
 using Avalonia.PropertyGrid.Controls.Implements;
 using Avalonia.PropertyGrid.Utils;
@@ -253,8 +254,8 @@ internal class PropertyGridViewModel : MiniReactiveObject, IPropertyGridFilterCo
                 var filterMatchesCategory = filterMatchesParentCategory;
                 if (filterText.IsNotNullOrEmpty())
                 {
-                    filterMatchesCategory |= (cellInfo.Container?.Header as string)?
-                        .Contains(filterText, StringComparison.CurrentCultureIgnoreCase) ?? false;
+                    var categoryName = LocalizationService.Default[cellInfo.Category ?? string.Empty];
+                    filterMatchesCategory |= categoryName.Contains(filterText, StringComparison.CurrentCultureIgnoreCase);
                 }
 
                 // Propagate the visibility of all child cell infos.
@@ -273,13 +274,8 @@ internal class PropertyGridViewModel : MiniReactiveObject, IPropertyGridFilterCo
                     }
                 }
                     
-                // Update the highlighted expander header text.
-                if (cellInfo.Container is { Presenter.Parent.Parent: DockPanel dockPanel } &&
-                    dockPanel.Children.FirstOrDefault(item => item is ToggleButton) is
-                        ToggleButton { Presenter.Child: TextBlock textBlock })
-                {
-                    textBlock.UpdateHighlightedText(filterText);
-                }
+                // Let the owning view update its header highlight.
+                cellInfo.UpdateHighlightedText(filterText);
 
                 break;
 
@@ -391,10 +387,7 @@ internal class PropertyGridViewModel : MiniReactiveObject, IPropertyGridFilterCo
 
         // Update the visibility of the cell info.
         cellInfo.IsVisible = visibility == PropertyVisibility.AlwaysVisible;
-        if (cellInfo.NameControl is TextBlock textBlock)
-        {
-            textBlock.UpdateHighlightedText(filterText);
-        }
+        cellInfo.UpdateHighlightedText(filterText);
 
         return visibility;
     }

@@ -359,6 +359,30 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     private readonly PropertyGridCellInfoCache _cellInfoCache = new();
 
     /// <summary>
+    /// The active view type property.
+    /// </summary>
+    public static readonly StyledProperty<PropertyGridViewType> ViewTypeProperty =
+        AvaloniaProperty.Register<PropertyGrid, PropertyGridViewType>(nameof(ViewType));
+
+    /// <summary>
+    /// Gets or sets the active view type. Switching this value swaps the view at runtime.
+    /// </summary>
+    [Category("Views")]
+    public PropertyGridViewType ViewType
+    {
+        get => GetValue(ViewTypeProperty);
+        set => SetValue(ViewTypeProperty, value);
+    }
+
+    /// <summary>
+    /// Gets the active view.
+    /// </summary>
+    [Browsable(false)]
+    public IPropertyGridView? View { get; private set; }
+
+    private readonly Dictionary<PropertyGridViewType, IPropertyGridView> _views = [];
+
+    /// <summary>
     /// Gets or sets the root property grid.
     /// </summary>
     /// <value>The root property grid.</value>
@@ -552,6 +576,8 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
             new AnonymousObserver<AvaloniaPropertyChangedEventArgs<CellEditAlignmentType>>(
                 OnCellEditAlignmentPropertyChanged)
         );
+        _ = ViewTypeProperty.Changed.Subscribe(
+            new AnonymousObserver<AvaloniaPropertyChangedEventArgs<PropertyGridViewType>>(OnViewTypePropertyChanged));
     }
 
     /// <summary>
@@ -569,6 +595,8 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
 
         ColumnName.PropertyChanged += OnColumnNamePropertyChanged;
         NameWidthChanged += OnNameWidthChanged;
+
+        ToggleView(ViewType, true);
     }
         
 #if DEBUG
@@ -597,6 +625,12 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     }
 
     private void BroadcastCustomPropertyDescriptorFilterEvent(object? sender, CustomPropertyDescriptorFilterEventArgs e) => RaiseEvent(e);
+
+    /// <summary>
+    /// Raises a routed event on behalf of the active view.
+    /// </summary>
+    /// <param name="e">The event args.</param>
+    internal void RaiseViewEvent(RoutedEventArgs e) => RaiseEvent(e);
         
     /// <summary>
     /// handle root name width changed.
@@ -637,7 +671,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     /// Gets the expandable object cache.
     /// </summary>
     /// <returns>IExpandableObjectCache.</returns>
-    public IExpandableObjectCache GetExpandableObjectCache() => _expandableObjectCache;
+    public IExpandableObjectCache GetExpandableObjectCache() => View?.GetExpandableObjectCache() ?? _expandableObjectCache;
 
     /// <summary>
     /// Clones the property grid.
@@ -649,7 +683,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     /// Gets the cell information cache.
     /// </summary>
     /// <returns>IPropertyGridCellInfoCache.</returns>
-    public IPropertyGridCellInfoCache GetCellInfoCache() => _cellInfoCache;
+    public IPropertyGridCellInfoCache GetCellInfoCache() => View?.GetCellInfoCache() ?? _cellInfoCache;
     #endregion
 
     #region Styled Properties Handler
@@ -673,7 +707,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     /// </summary>
     /// <param name="oldValue">The old value.</param>
     /// <param name="newValue">The new value.</param>
-    private void IsAutoNameWidthChanged(object? oldValue, object? newValue) => BuildPropertiesView();
+    private void IsAutoNameWidthChanged(object? oldValue, object? newValue) => View?.Refresh();
 
     /// <summary>
     /// Called when [allow filter changed].
@@ -684,8 +718,18 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
         
     private void OnNameWidthChanged(object? sender, EventArgs e)
     {
-        // change column width first
-        var newWidth = NameWidth;
+        if (View != null)
+        {
+            View.NameWidth = NameWidth;
+        }
+    }
+
+    /// <summary>
+    /// Applies the name width to the tiled view (header splitter and every name cell).
+    /// </summary>
+    /// <param name="newWidth">The new width.</param>
+    internal void ApplyTiledNameWidth(double newWidth)
+    {
         SplitterGrid.ColumnDefinitions[0].Width = new GridLength(newWidth);
 
         // in auto mode the name cells size themselves to their content, so no fixed width may be
@@ -696,7 +740,6 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
             return;
         }
 
-        // let's sync this width to all name text
         SyncNameWidth(newWidth, false);
     }
 
@@ -717,7 +760,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     /// </summary>
     /// <param name="oldValue">The old value.</param>
     /// <param name="newValue">The newValue.</param>
-    private void OnDisplayModeChanged(Optional<PropertyGridLayoutStyle> oldValue, BindingValue<PropertyGridLayoutStyle> newValue) => BuildPropertiesView();
+    private void OnDisplayModeChanged(Optional<PropertyGridLayoutStyle> oldValue, BindingValue<PropertyGridLayoutStyle> newValue) => View?.Refresh();
 
     /// <summary>
     /// Called when [show style changed].
@@ -736,7 +779,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     /// </summary>
     /// <param name="oldValue">The old value.</param>
     /// <param name="newValue">The new value.</param>
-    private void IsCategoryVisibleChanged(Optional<bool> oldValue, BindingValue<bool> newValue) => BuildPropertiesView();
+    private void IsCategoryVisibleChanged(Optional<bool> oldValue, BindingValue<bool> newValue) => View?.Refresh();
 
     private static void OnCategoryOrderStyleChanged(AvaloniaPropertyChangedEventArgs<PropertyGridOrderStyle> e)
     {
@@ -746,7 +789,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
         }
     }
 
-    private void OnCategoryOrderStyleChanged(Optional<PropertyGridOrderStyle> oldValue, BindingValue<PropertyGridOrderStyle> newValue) => BuildPropertiesView();
+    private void OnCategoryOrderStyleChanged(Optional<PropertyGridOrderStyle> oldValue, BindingValue<PropertyGridOrderStyle> newValue) => View?.Refresh();
 
     private static void OnPropertyOrderStyleChanged(AvaloniaPropertyChangedEventArgs<PropertyGridOrderStyle> e)
     {
@@ -756,7 +799,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
         }
     }
 
-    private void OnPropertyOrderStyleChanged(Optional<PropertyGridOrderStyle> oldValue, BindingValue<PropertyGridOrderStyle> newValue) => BuildPropertiesView();
+    private void OnPropertyOrderStyleChanged(Optional<PropertyGridOrderStyle> oldValue, BindingValue<PropertyGridOrderStyle> newValue) => View?.Refresh();
 
     private static void OnShowTitleChanged(AvaloniaPropertyChangedEventArgs<bool> e)
     {
@@ -770,6 +813,11 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     {
         SplitterGrid.Opacity = newValue ? 1 : 0;
         SplitterGrid.Height = newValue ? double.NaN : 0;
+
+        if (View != null)
+        {
+            View.IsTitleVisible = newValue;
+        }
     }
 
     private static void OnIsReadOnlyPropertyChanged(AvaloniaPropertyChangedEventArgs<bool> e)
@@ -782,7 +830,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
 
     private void OnIsReadOnlyPropertyChanged(bool oldValue, bool newValue)
     {
-        ChangeReadonlyStateRecursively(_cellInfoCache, newValue);
+        View?.RefreshReadOnlyState(newValue);
     }
 
     private static void ChangeReadonlyStateRecursively(IPropertyGridCellInfoContainer cellInfoContainer, bool isReadonly)
@@ -831,7 +879,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
 
     private void OnPropertyOperationVisibilityChanged(PropertyOperationVisibility oldValueValue, PropertyOperationVisibility newValueValue)
     {
-        BuildPropertiesView();
+        View?.Refresh();
     }
         
     private static void OnCellEditAlignmentPropertyChanged(AvaloniaPropertyChangedEventArgs<CellEditAlignmentType> e)
@@ -844,7 +892,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
 
     private void OnCellEditAlignmentChanged(CellEditAlignmentType oldValueValue, CellEditAlignmentType newValueValue)
     {
-        BuildPropertiesView();
+        View?.Refresh();
     }
         
     /// <summary>
@@ -852,26 +900,122 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-    private void OnPropertyDescriptorChanged(object? sender, EventArgs e) => BuildPropertiesView();
+    private void OnPropertyDescriptorChanged(object? sender, EventArgs e) => View?.Refresh();
         
     /// <summary>
     /// Handles the <see cref="E:FilterChanged" /> event.
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="FilterChangedEventArgs"/> instance containing the event data.</param>
-    private void OnFilterChanged(object? sender, FilterChangedEventArgs e) => RefreshVisibilities(e.FilterText);
+    private void OnFilterChanged(object? sender, FilterChangedEventArgs e) => View?.RefreshVisibilities(e.FilterText);
 
     #endregion
 
     #region Open Methods
     /// <inheritdoc />
-    public void ExpandAllCategories() => 
-        _categoryExpanders.ForEach(e => e.IsExpanded = true);
+    public void ExpandAllCategories() => View?.ExpandAllCategories();
 
     /// <inheritdoc />
-    public void CollapseAllCategories() => 
-        _categoryExpanders.ForEach(e => e.IsExpanded = false);
+    public void CollapseAllCategories() => View?.CollapseAllCategories();
 
+    #endregion
+
+    #region Views
+    private static void OnViewTypePropertyChanged(AvaloniaPropertyChangedEventArgs<PropertyGridViewType> e)
+    {
+        if (e.Sender is PropertyGrid sender)
+        {
+            sender.ToggleView(e.NewValue.Value);
+        }
+    }
+
+    /// <summary>
+    /// Switches to the specified view, keeping the other view implementation available.
+    /// </summary>
+    /// <param name="viewType">Type of the view.</param>
+    /// <param name="force">if set to <c>true</c> recreate the view even if the type did not change.</param>
+    public virtual void ToggleView(PropertyGridViewType viewType, bool force = false)
+    {
+        if (!force && View?.ViewType == viewType)
+        {
+            return;
+        }
+
+        if (!_views.TryGetValue(viewType, out var view))
+        {
+            var created = CreatePropertyGridView(viewType);
+            if (created == null)
+            {
+                return;
+            }
+
+            view = created;
+            _views[viewType] = view;
+        }
+
+        var isNewView = !Equals(View?.ViewType, view.ViewType);
+        View?.OnLeaveState();
+        View = view;
+
+        if (view is Control control)
+        {
+            ViewControl.IsVisible = true;
+            ViewControl.Child = control;
+            TiledViewScrollViewer.IsVisible = false;
+        }
+        else
+        {
+            ViewControl.Child = null;
+            ViewControl.IsVisible = false;
+            TiledViewScrollViewer.IsVisible = true;
+        }
+
+        view.IsTitleVisible = IsTitleVisible;
+        view.NameWidth = NameWidth;
+        view.OnEnterState();
+
+        if (isNewView || force)
+        {
+            view.Refresh();
+        }
+    }
+
+    /// <summary>
+    /// Rebuilds the built-in tiled view.
+    /// </summary>
+    internal void BuildTiledView() => BuildPropertiesView();
+
+    /// <summary>
+    /// Re-applies the readonly state to the built-in tiled view.
+    /// </summary>
+    internal void RefreshTiledReadOnlyState(bool isReadOnly) => ChangeReadonlyStateRecursively(_cellInfoCache, isReadOnly);
+
+    /// <summary>
+    /// Gets the expandable object cache of the built-in tiled view.
+    /// </summary>
+    internal IExpandableObjectCache GetTiledExpandableObjectCache() => _expandableObjectCache;
+
+    /// <summary>
+    /// Gets the cell information cache of the built-in tiled view.
+    /// </summary>
+    internal IPropertyGridCellInfoCache GetTiledCellInfoCache() => _cellInfoCache;
+
+    /// <summary>
+    /// Expands or collapses all category expanders of the built-in tiled view.
+    /// </summary>
+    internal void SetTiledCategoriesExpanded(bool expanded) => _categoryExpanders.ForEach(e => e.IsExpanded = expanded);
+
+    /// <summary>
+    /// Creates the view for the requested type. Override to plug in custom views.
+    /// </summary>
+    /// <param name="viewType">Type of the view.</param>
+    /// <returns>The view instance, or <c>null</c> when unsupported.</returns>
+    protected virtual IPropertyGridView? CreatePropertyGridView(PropertyGridViewType viewType) => viewType switch
+    {
+        PropertyGridViewType.Tiled => new PropertyGridTiledViewAdapter(this),
+        PropertyGridViewType.Tree => new PropertyGridTreeView { Owner = this },
+        _ => null
+    };
     #endregion
 
     #region Cell Builders
@@ -1235,7 +1379,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
         return result;
     }
 
-    private bool AppendPropertyOperationUiIfNeed(PropertyCellContext context, Grid grid, bool shouldUseInlineMode)
+    internal bool AppendPropertyOperationUiIfNeed(PropertyCellContext context, Grid grid, bool shouldUseInlineMode)
     {
         // Default = Hidden
         // so, you can force show operations for one property
@@ -1254,7 +1398,10 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
             }; 
                 
             operationControl.SetValue(Grid.ColumnProperty, shouldUseInlineMode ? 1: 2);
-            operationControl.SetValue(Grid.RowProperty, grid.RowDefinitions.Count - 1);
+            if (grid.RowDefinitions.Count > 0)
+            {
+                operationControl.SetValue(Grid.RowProperty, grid.RowDefinitions.Count - 1);
+            }
             grid.Children.Add(operationControl);
 
             if (args.CustomControl == null && operationControl is Button button)
@@ -1410,7 +1557,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
     {
         var atLeastOneVisible = false;
 
-        foreach (var info in _cellInfoCache.Children)
+        foreach (var info in GetCellInfoCache().Children)
         {
             atLeastOneVisible |= context.PropagateVisibility(info, category, filterText, filterMatchesParentCategory) == PropertyVisibility.AlwaysVisible;
         }
