@@ -5,6 +5,7 @@ using Avalonia.PropertyGrid.Controls;
 using Avalonia.PropertyGrid.Utils;
 using PropertyModels.ComponentModel;
 using PropertyModels.ComponentModel.DataAnnotations;
+using PropertyModels.Extensions;
 using PropertyModels.Utils;
 
 namespace Avalonia.PropertyGrid.UnitTests.Model
@@ -131,6 +132,49 @@ namespace Avalonia.PropertyGrid.UnitTests.Model
             target.Name = "ok";
             Assert.IsFalse(ValidatorUtils.TryValidateObject(target, out message));
             StringAssert.Contains(message, "boom");
+        }
+
+        [TestMethod]
+        public void Test_CellEditFactoryAttribute()
+        {
+            var props = TypeDescriptor.GetProperties(new CellEditFactoryObject());
+            Assert.AreEqual(typeof(DummyFactoryA), props["A"]!.GetCustomAttribute<CellEditFactoryAttribute>()!.FactoryType);
+            Assert.AreEqual(typeof(DummyFactoryB), props["B"]!.GetCustomAttribute<CellEditFactoryAttribute>()!.FactoryType);
+            Assert.IsNull(props["Plain"]!.GetCustomAttribute<CellEditFactoryAttribute>());
+        }
+
+        [TestMethod]
+        public void Test_ListElementDataDesc_DisposeUnsubscribes()
+        {
+            var list = new BindingList<double> { 1, 2 };
+            var pd = new ListElementPropertyDescriptor("0", 0, typeof(double));
+            var command = ReactiveCommand.Create(() => { });
+            var model = new ListViewModel(command, command);
+            var desc = new ListElementDataDesc(model, list, pd, null, command, command);
+
+            var fired = 0;
+            desc.ValueChanged += (_, _) => fired++;
+            list[0] = 10;
+            Assert.AreEqual(1, fired);
+
+            desc.Dispose();
+            list[0] = 20;
+            Assert.AreEqual(1, fired);
+            model.Dispose();
+        }
+
+        private sealed class DummyFactoryA;
+        private sealed class DummyFactoryB;
+
+        private sealed class CellEditFactoryObject
+        {
+            [CellEditFactory(typeof(DummyFactoryA))]
+            public string A { get; set; }
+
+            [CellEditFactory(typeof(DummyFactoryB))]
+            public string B { get; set; }
+
+            public string Plain { get; set; }
         }
 
         private sealed class ContextRequiredAttribute : ValidationAttribute
