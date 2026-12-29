@@ -86,6 +86,10 @@
         <Style Selector="lc|PropertyGrid Grid#SplitterGrid">
 	        <Setter Property="Margin" Value="0"/>
         </Style>
+
+        <Style Selector="lc|PropertyGrid Grid#SplitterGrid GridSplitter">
+	        <Setter Property="Background" Value="Gray"/>
+        </Style>
         
 	</UserControl.Styles>
 	

@@ -1,4 +1,7 @@
-﻿using System.Reflection;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
+using Avalonia.PropertyGrid.Controls;
 using Avalonia.PropertyGrid.Utils;
 using PropertyModels.ComponentModel;
 using PropertyModels.ComponentModel.DataAnnotations;
@@ -100,6 +103,58 @@ namespace Avalonia.PropertyGrid.UnitTests.Model
             Assert.IsNotNull(prohibitAttribute);
             Assert.IsFalse(prohibitAttribute.AllowValue("Windows", EnumPlatform.Windows));
             Assert.IsTrue(prohibitAttribute.AllowValue("MacOS", EnumPlatform.MacOS));
+        }
+
+        [TestMethod]
+        public void Test_ValidatorUtils_ContextAttributeWithNullValue()
+        {
+            var target = new ContextValidationObject();
+            var pd = TypeDescriptor.GetProperties(target)[nameof(ContextValidationObject.Name)]!;
+
+            Assert.IsFalse(ValidatorUtils.TryValidateProperty(target, pd, out var message));
+            Assert.AreEqual("Value is required", message);
+
+            target.Name = "ok";
+            Assert.IsTrue(ValidatorUtils.TryValidateProperty(target, pd, out message));
+            Assert.AreEqual(string.Empty, message);
+        }
+
+        [TestMethod]
+        public void Test_ValidatorUtils_ThrowingAttributeDoesNotCrash()
+        {
+            var target = new ContextValidationObject();
+            var pd = TypeDescriptor.GetProperties(target)[nameof(ContextValidationObject.Broken)]!;
+
+            Assert.IsFalse(ValidatorUtils.TryValidateProperty(target, pd, out var message));
+            StringAssert.Contains(message, "boom");
+
+            target.Name = "ok";
+            Assert.IsFalse(ValidatorUtils.TryValidateObject(target, out message));
+            StringAssert.Contains(message, "boom");
+        }
+
+        private sealed class ContextRequiredAttribute : ValidationAttribute
+        {
+            protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+            {
+                Assert.IsNotNull(validationContext.MemberName);
+                return value == null ? new ValidationResult("Value is required") : ValidationResult.Success;
+            }
+        }
+
+        private sealed class ThrowingValidationAttribute : ValidationAttribute
+        {
+            protected override ValidationResult IsValid(object value, ValidationContext validationContext) =>
+                throw new InvalidOperationException("boom");
+        }
+
+        private sealed class ContextValidationObject
+        {
+            [ContextRequired]
+            public string Name { get; set; }
+
+            [ThrowingValidation]
+            public string Broken { get; set; }
         }
     }
 

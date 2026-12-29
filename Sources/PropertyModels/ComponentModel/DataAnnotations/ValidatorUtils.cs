@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using System.Diagnostics;
 using System.Linq;
-using System.Text;
 using PropertyModels.Extensions;
 
 namespace PropertyModels.ComponentModel.DataAnnotations;
@@ -27,19 +25,8 @@ public static class ValidatorUtils
             if (property.IsDefined<ValidationAttribute>())
             {
                 var results = new List<ValidationResult>();
-                var value = property.GetValue(target);
-                Debug.Assert(value != null);
 
-                if (!Validator.TryValidateValue(
-                        value,
-                        new ValidationContext(target)
-                        {
-                            DisplayName = property.DisplayName,
-                            MemberName = property.Name
-                        },
-                        results,
-                        property.GetCustomAttributes<ValidationAttribute>()
-                    ))
+                if (!TryValidateValue(property.GetValue(target), target, property, results))
                 {
                     message = string.Join(Environment.NewLine, results.Select(x => x.GetDisplayMessage()));
                     return false;
@@ -63,49 +50,40 @@ public static class ValidatorUtils
         if (property.IsDefined<ValidationAttribute>())
         {
             var results = new List<ValidationResult>();
-            var value = property.GetValue(component);
 
-            if (value != null)
+            if (!TryValidateValue(property.GetValue(component), component, property, results))
             {
-                if (!Validator.TryValidateValue(
-                        value,
-                        new ValidationContext(component)
-                        {
-                            DisplayName = property.DisplayName,
-                            MemberName = property.Name
-                        },
-                        results,
-                        property.GetCustomAttributes<ValidationAttribute>()
-                    ))
-                {
-                    message = string.Join(Environment.NewLine, results.Select(x => x.GetDisplayMessage()));
-                    return false;
-                }
-            }
-            else
-            {
-                var builder = new StringBuilder();
-                var hasError = false;
-
-                foreach (var attr in property.GetCustomAttributes<ValidationAttribute>())
-                {
-                    if (!attr.IsValid(value))
-                    {
-                        hasError = true;
-                        _ = builder.AppendLine(attr.FormatErrorMessage(property.DisplayName));
-                    }
-                }
-
-                if (hasError)
-                {
-                    message = builder.ToString().Trim();
-                    return false;
-                }
+                message = string.Join(Environment.NewLine, results.Select(x => x.GetDisplayMessage()));
+                return false;
             }
         }
 
         message = string.Empty;
 
         return true;
+    }
+
+    private static bool TryValidateValue(object? value, object component, PropertyDescriptor property, List<ValidationResult> results)
+    {
+        var context = new ValidationContext(component)
+        {
+            DisplayName = property.DisplayName,
+            MemberName = property.Name
+        };
+
+        try
+        {
+            return Validator.TryValidateValue(
+                value,
+                context,
+                results,
+                property.GetCustomAttributes<ValidationAttribute>()
+            );
+        }
+        catch (Exception e)
+        {
+            results.Add(new ValidationResult($"{property.DisplayName}: {e.Message}"));
+            return false;
+        }
     }
 }

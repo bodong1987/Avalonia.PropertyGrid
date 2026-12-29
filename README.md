@@ -100,6 +100,18 @@ Open `Avalonia.PropertyGrid.sln`, change config to `Development`, set `Avalonia.
 run `dotnet publish` under `Samples/Avalonia.PropertyGrid.Samples.Browser`. This may end up taking several minutes.    
 **Because of the bug in .net 8.0, you must use .net 9.0, otherwise you will encounter errors when running**  
 
+## CJK Fonts on Browser / Android
+PropertyGrid does not bundle CJK fonts. On WebAssembly (Browser) and some Android environments the default font lacks Chinese glyphs, so Chinese text appears garbled or missing. Configure a CJK font in your own application's `AppBuilder`, as the Browser sample does:
+
+```C#
+// Program.cs (Browser) - requires Quick.AvaloniaFonts.SourceHanSansCN package
+BuildAvaloniaApp()
+    .WithFont_SourceHanSansCN()
+    .StartBrowserAppAsync("out");
+```
+
+Android usually has system CJK fonts and needs no extra package. See `Samples/Avalonia.PropertyGrid.Samples.Browser` for a complete reference.
+
 ## Detail Description
 ### Data Modeling
 If you want to edit an object in PropertyGrid, you only need to directly set this object to the `DataContext` property of PropertyGrid, PropertyGrid will automatically analyze the properties that can support editing, and edit it with the corresponding `CellEdit`. At the same time, you can also use Attributes in `System.ComponentModel`, `System.ComponentModel.DataAnnotations` and `PropertyModels.ComponentModel` to mark these properties, so that these properties have some special characteristics.  
@@ -436,6 +448,18 @@ public class TestExtendPropertyGrid : Controls.PropertyGrid
 ```
 
 ![Custom-CellEdit](./Docs/Images/custom-celledit.png)  
+
+When multiple properties of the same type need different editors, apply `[CellEditFactory(typeof(MyFactory))]` (`PropertyModels.ComponentModel`) directly to the property. It takes precedence over all registered factories:
+
+```C#
+public class MyModel
+{
+    [CellEditFactory(typeof(CustomStringCellEditFactory))]
+    public string First { get; set; }
+
+    public string Second { get; set; } // uses the default factory
+}
+```
 
 To implement a custom factory class, you may need to focus on the following methods that can be overridden. The first two are mandatory to override, while the others are optional:  
 

@@ -189,5 +189,18 @@ namespace Avalonia.PropertyGrid.UnitTests.Model
                 CultureInfo.CurrentCulture = originalCulture;
             }
         }
+
+        [TestMethod]
+        public void Test_TryConvertTo_NonFiniteAndOverflow()
+        {
+            Assert.IsFalse(DecimalConvertUtils.TryConvertTo(double.PositiveInfinity, out var infinityResult));
+            Assert.AreEqual(0m, infinityResult);
+            Assert.IsFalse(DecimalConvertUtils.TryConvertTo(double.NaN, out _));
+            Assert.IsFalse(DecimalConvertUtils.TryConvertTo(double.MaxValue, out _));
+            Assert.IsFalse(DecimalConvertUtils.TryConvertTo(float.PositiveInfinity, out _));
+            Assert.IsFalse(DecimalConvertUtils.TryConvertTo("Not a number", out _));
+            Assert.IsTrue(DecimalConvertUtils.TryConvertTo(123.45, out var ok));
+            Assert.AreEqual(123.45m, ok);
+        }
     }
 }

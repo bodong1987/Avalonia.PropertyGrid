@@ -2,7 +2,9 @@
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.PropertyGrid.Services;
+using Avalonia.Utilities;
 using PropertyModels.ComponentModel;
+using PropertyModels.Localization;
 
 namespace Avalonia.PropertyGrid.Localization;
 
@@ -61,13 +63,20 @@ internal class LocalizedDataModel : ReactiveObject
         }
     }
 
+    private readonly EventHandler<EventArgs> _cultureChangedHandler;
+
     public LocalizedDataModel(string name)
     {
         Name = name;
 
-        var localizeService = LocalizationService.Default;
+        _cultureChangedHandler = OnCultureChanged;
 
-        localizeService.OnCultureChanged += OnCultureChanged;
+        // Weak subscription: the static LocalizationService must not root every localized model.
+        WeakEventHandlerManager.Subscribe<ILocalizationService, EventArgs, LocalizedDataModel>(
+            target: LocalizationService.Default,
+            eventName: nameof(LocalizationService.Default.OnCultureChanged),
+            subscriber: _cultureChangedHandler
+        );
     }
 
     private void OnCultureChanged(object? sender, EventArgs e) => RaisePropertyChanged(nameof(Value));
@@ -78,7 +87,11 @@ internal class LocalizedDataModel : ReactiveObject
         {
             try
             {
-                LocalizationService.Default.OnCultureChanged -= OnCultureChanged;
+                WeakEventHandlerManager.Unsubscribe<EventArgs, LocalizedDataModel>(
+                    target: LocalizationService.Default,
+                    eventName: nameof(LocalizationService.Default.OnCultureChanged),
+                    subscriber: _cultureChangedHandler
+                );
             }
             catch { }
         }

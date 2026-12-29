@@ -101,6 +101,18 @@ public class SimpleObject : ReactiveObject
 在`Samples/Avalonia.PropertyGrid.Samples.Browser`下运行`dotnet publish`。这可能需要几分钟。    
 **由于.net 8.0中的一个bug，您必须使用.net 9.0，否则在运行时会遇到错误**  
 
+## Browser / Android 平台的中文显示
+本库不内嵌中文字体。在 Browser (WASM) 及部分 Android 环境下，默认字体缺少中文字形，会导致中文乱码或显示为方框。请在自己应用的 `AppBuilder` 中配置中文字体，可参考 Browser 示例：
+
+```C#
+// Program.cs (Browser) - 需引用 Quick.AvaloniaFonts.SourceHanSansCN 包
+BuildAvaloniaApp()
+    .WithFont_SourceHanSansCN()
+    .StartBrowserAppAsync("out");
+```
+
+Android 一般可使用系统自带中文字体，无需额外引用字体包。完整示例见 `Samples/Avalonia.PropertyGrid.Samples.Browser`。
+
 ## 详细描述
 ### 数据建模
 如果您想在PropertyGrid中编辑一个对象，只需将此对象直接设置为PropertyGrid的`DataContext`属性，PropertyGrid将自动分析支持编辑的属性，并使用相应的栅格编辑器(`CellEdit`)进行编辑。同时，您还可以使用`System.ComponentModel`、`System.ComponentModel.DataAnnotations`和`PropertyModels.ComponentModel`中的属性来标记这些属性，使这些属性具有一些特殊特性。  
@@ -434,6 +446,16 @@ public class TestExtendPropertyGrid : Controls.PropertyGrid
 }
 ```  
 ![Custom-CellEdit](./Docs/Images/custom-celledit.png)  
+若同类型的多个属性需要不同的编辑器，可直接在属性上标记 `[CellEditFactory(typeof(MyFactory))]`（`PropertyModels.ComponentModel` 命名空间），该工厂优先于所有已注册的工厂：
+```C#
+public class MyModel
+{
+    [CellEditFactory(typeof(CustomStringCellEditFactory))]
+    public string First { get; set; }
+
+    public string Second { get; set; } // 使用默认工厂
+}
+```
 要实现自定义的工厂类，你可能需要关注下面一些可以被重写的方法，其中前两者是必须重写的，后面的为可选：  
 1. `HandleNewProperty` 用于创建您想要编辑属性的控件，
 您需要在UI编辑数据后通过框架的接口传递值，以确保其他相关对象接收到消息通知并保存撤销重做命令。

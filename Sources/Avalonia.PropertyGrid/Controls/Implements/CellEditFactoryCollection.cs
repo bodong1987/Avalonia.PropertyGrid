@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using PropertyModels.ComponentModel;
@@ -82,7 +83,20 @@ internal class CellEditFactoryCollection : ICellEditFactoryCollection
     /// <returns>Control.</returns>
     public Control? BuildPropertyControl(PropertyCellContext context)
     {
-        foreach (var factory in _factories)
+        IEnumerable<ICellEditFactory> factories = _factories;
+
+        var attribute = context.Property.GetCustomAttribute<CellEditFactoryAttribute>();
+        if (attribute != null)
+        {
+            var explicitFactory = Activator.CreateInstance(attribute.FactoryType) as ICellEditFactory
+                ?? throw new InvalidOperationException(
+                    $"'{attribute.FactoryType.FullName}' must implement ICellEditFactory with a public parameterless constructor.");
+
+            explicitFactory.Collection = this;
+            factories = [explicitFactory];
+        }
+
+        foreach (var factory in factories)
         {
             var control = factory.HandleNewProperty(context);
 

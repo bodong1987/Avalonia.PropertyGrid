@@ -51,7 +51,8 @@ public class NumericCellEditFactory : AbstractCellEditFactory
     // ReSharper disable once ConvertToConstant.Global
     public static decimal DecimalEqualTolerance = (decimal)0.00001;
 #pragma warning restore CA2211
-        
+
+    private bool _isSyncingValue;
 
     /// <summary>
     /// Handles the new property.
@@ -135,10 +136,22 @@ public class NumericCellEditFactory : AbstractCellEditFactory
 
         control.ValueChanged += (s, e) =>
         {
+            if (_isSyncingValue)
+            {
+                return;
+            }
+
             try
             {
+                var oldValue = context.GetValue();
+                if (!DecimalConvertUtils.TryConvertTo(oldValue, out _))
+                {
+                    // Do not overwrite values that cannot be represented by NumericUpDown (e.g. Infinity/NaN).
+                    return;
+                }
+
                 var value = Convert.ChangeType(control.Value, propertyDescriptor.PropertyType);
-                SetAndRaise(context, control, value, context.GetValue());
+                SetAndRaise(context, control, value, oldValue);
             }
             catch (Exception ex)
             {
@@ -169,9 +182,20 @@ public class NumericCellEditFactory : AbstractCellEditFactory
 
         if (control is NumericUpDown nup)
         {
-            var value = propertyDescriptor.GetValue(target)!;
+            var value = propertyDescriptor.GetValue(target);
 
-            nup.Value = DecimalConvertUtils.ConvertTo(value);
+            if (DecimalConvertUtils.TryConvertTo(value, out var decimalValue))
+            {
+                _isSyncingValue = true;
+                try
+                {
+                    nup.Value = decimalValue;
+                }
+                finally
+                {
+                    _isSyncingValue = false;
+                }
+            }
 
             return true;
         }

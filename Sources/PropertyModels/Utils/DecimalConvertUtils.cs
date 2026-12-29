@@ -16,22 +16,35 @@ public static class DecimalConvertUtils
     /// </summary>
     /// <param name="value">The value.</param>
     /// <returns>System.Decimal.</returns>
-    public static decimal ConvertTo(object? value)
+    public static decimal ConvertTo(object? value) => TryConvertTo(value, out var result) ? result : 0;
+
+    /// <summary>
+    ///     tries to convert numeric type or numeric string to decimal without losing overflow information
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="result">The converted decimal value.</param>
+    /// <returns><c>true</c> if the value can be represented as decimal; otherwise, <c>false</c>.</returns>
+    public static bool TryConvertTo(object? value, out decimal result)
     {
-        Debug.Assert(value != null);
+        result = 0;
 
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (value == null)
         {
-            return 0;
+            return false;
         }
 
         var type = value.GetType();
 
+        if (type == typeof(string))
+        {
+            return decimal.TryParse(value as string, NumberStyles.Any, CultureInfo.CurrentCulture, out result);
+        }
+
         try
         {
             // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
-            return Type.GetTypeCode(type) switch
+            result = Type.GetTypeCode(type) switch
             {
                 TypeCode.Byte => Convert.ToDecimal((byte)value),
                 TypeCode.SByte => Convert.ToDecimal((sbyte)value),
@@ -44,24 +57,25 @@ public static class DecimalConvertUtils
                 TypeCode.Decimal => (decimal)value,
                 TypeCode.Double => Convert.ToDecimal((double)value, CultureInfo.CurrentCulture),
                 TypeCode.Single => Convert.ToDecimal((float)value, CultureInfo.CurrentCulture),
-                TypeCode.String => decimal.TryParse(value as string, NumberStyles.Any, CultureInfo.CurrentCulture, out var v) ? v : 0,
                 _ => 0
             };
+
+            return true;
         }
         catch (OverflowException)
         {
             Debug.WriteLine($"Overflow occurred during conversion. value = {value}");
-            return 0;
+            return false;
         }
         catch (InvalidCastException)
         {
             Debug.WriteLine($"Invalid cast occurred during conversion. value = {value}");
-            return 0;
+            return false;
         }
         catch (FormatException)
         {
             Debug.WriteLine($"Format exception occurred during conversion. value = {value}");
-            return 0;
+            return false;
         }
     }
 

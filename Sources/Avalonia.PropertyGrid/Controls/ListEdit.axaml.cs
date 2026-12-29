@@ -92,7 +92,7 @@ public class ListEdit : TemplatedControl
     /// The selected items changed event
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> NewElementEvent =
-        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(NewElement), RoutingStrategies.Bubble);
+        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(NewElement), RoutingStrategies.Direct);
 
     /// <summary>
     /// Creates new element.
@@ -107,7 +107,7 @@ public class ListEdit : TemplatedControl
     /// The clear elements event
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> ClearElementsEvent =
-        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(ClearElements), RoutingStrategies.Bubble);
+        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(ClearElements), RoutingStrategies.Direct);
 
     /// <summary>
     /// Occurs when [clear elements].
@@ -122,7 +122,7 @@ public class ListEdit : TemplatedControl
     /// The insert element event
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> InsertElementEvent =
-        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(InsertElement), RoutingStrategies.Bubble);
+        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(InsertElement), RoutingStrategies.Direct);
 
     /// <summary>
     /// Occurs when [insert element].
@@ -137,7 +137,7 @@ public class ListEdit : TemplatedControl
     /// The remove elements event
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> RemoveElementsEvent =
-        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(RemoveElement), RoutingStrategies.Bubble);
+        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(RemoveElement), RoutingStrategies.Direct);
 
     /// <summary>
     /// Occurs when [remove element].
@@ -152,7 +152,7 @@ public class ListEdit : TemplatedControl
     /// The element value changed event
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> ElementValueChangedEvent =
-        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(ElementValueChanged), RoutingStrategies.Bubble);
+        RoutedEvent.Register<ListEdit, RoutedEventArgs>(nameof(ElementValueChanged), RoutingStrategies.Direct);
 
     /// <summary>
     /// Occurs when [element value changed].
@@ -174,6 +174,13 @@ public class ListEdit : TemplatedControl
     /// Initializes static members of the <see cref="ListEdit"/> class.
     /// </summary>
     static ListEdit() => DataListProperty.Changed.Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs<IList>>(OnDataListChanged));
+
+    /// <inheritdoc />
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        base.OnUnloaded(e);
+        Model.Dispose();
+    }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ListEdit"/> class.
@@ -475,7 +482,7 @@ public class ListViewModel : ReactiveObject
         {
             Debug.Assert(Collection != null);
 
-            _elements.Clear();
+            DisposeElements();
 
             if (List != null)
             {
@@ -508,6 +515,27 @@ public class ListViewModel : ReactiveObject
 
             RaisePropertyChanged(nameof(Elements));
         }
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            DisposeElements();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void DisposeElements()
+    {
+        foreach (var element in _elements)
+        {
+            element.Dispose();
+        }
+
+        _elements.Clear();
     }
 }
 /// <summary>
@@ -602,17 +630,59 @@ public class ListElementDataDesc : MiniReactiveObject
         if (list is IBindingList bindingList)
         {
             bindingList.ListChanged += OnListChanged;
+            _bindingList = bindingList;
         }
         else if (list is INotifyCollectionChanged notifyList)
         {
             notifyList.CollectionChanged += OnCollectionChanged;
+            _notifyCollection = notifyList;
         }
         else
         {
             property.ValueChanged += OnValueChanged;
+            _ownedPropertyDescriptor = property;
         }
 
         model.PropertyChanged += OnPropertyChanged;
+        _observedModel = model;
+    }
+
+    private IBindingList? _bindingList;
+    private INotifyCollectionChanged? _notifyCollection;
+    private ListElementPropertyDescriptor? _ownedPropertyDescriptor;
+    private ListViewModel? _observedModel;
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !_disposed)
+        {
+            if (_bindingList != null)
+            {
+                _bindingList.ListChanged -= OnListChanged;
+                _bindingList = null;
+            }
+
+            if (_notifyCollection != null)
+            {
+                _notifyCollection.CollectionChanged -= OnCollectionChanged;
+                _notifyCollection = null;
+            }
+
+            if (_ownedPropertyDescriptor != null)
+            {
+                _ownedPropertyDescriptor.ValueChanged -= OnValueChanged;
+                _ownedPropertyDescriptor = null;
+            }
+
+            if (_observedModel != null)
+            {
+                _observedModel.PropertyChanged -= OnPropertyChanged;
+                _observedModel = null;
+            }
+        }
+
+        base.Dispose(disposing);
     }
 
     /// <summary>
