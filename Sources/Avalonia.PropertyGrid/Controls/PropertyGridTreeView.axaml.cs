@@ -295,12 +295,9 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
             if (isExpandable)
             {
-                var value = propertyDescriptor.GetValue(target);
-                control = new TextBlock
-                {
-                    Text = value?.ToString() ?? string.Empty,
-                    VerticalAlignment = VerticalAlignment.Center
-                };
+                // An expandable object is a tree node on its own; its type name in the value
+                // column would only duplicate what the child rows already express.
+                control = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
                 context.CellEdit = control;
             }
             else
