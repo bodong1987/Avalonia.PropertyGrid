@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.Serialization;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.PropertyGrid.Controls.Implements;
@@ -195,7 +194,9 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             _rows.Add(categoryRow);
             _categoryRows.Add(categoryRow);
 
-            var toggle = CreateExpandButton(categoryRow, 10);
+            headerBorder.PointerPressed += (_, _) => ToggleRow(categoryRow);
+
+            var toggle = CreateExpandButton(categoryRow);
             Grid.SetColumn(toggle, 1);
             headerGrid.Children.Add(toggle);
             headerBorder.Child = headerGrid;
@@ -221,7 +222,10 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
             categoryRow.IsExpanded = Owner.AllCategoriesExpanded &&
                                      autoCollapse?.ShouldAutoCollapse(categoryInfo.Key) != true;
-            toggle.IsChecked = categoryRow.IsExpanded;
+            if (categoryRow.ExpandGlyph != null)
+            {
+                categoryRow.ExpandGlyph.Text = categoryRow.IsExpanded ? "\u25BE" : "\u25B8";
+            }
         }
     }
 
@@ -238,31 +242,35 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             : vm.AllProperties;
     }
 
-    private ToggleButton CreateExpandButton(RowInfo row, double fontSize = 9)
+    private Border CreateExpandButton(RowInfo row, double fontSize = 10)
     {
-        var toggle = new ToggleButton
+        var glyph = new TextBlock
         {
             FontSize = fontSize,
-            Padding = new Thickness(3, 0, 3, 0),
-            Margin = new Thickness(2, 0, 4, 0),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
+            Foreground = new SolidColorBrush(Colors.Gray),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Content = row.IsExpanded ? "\u25BE" : "\u25B8",
-            IsChecked = row.IsExpanded
+            Text = row.IsExpanded ? "\u25BE" : "\u25B8"
         };
 
-        row.ExpandButton = toggle;
-
-        toggle.IsCheckedChanged += (_, _) =>
+        var button = new Border
         {
-            row.IsExpanded = toggle.IsChecked == true;
-            toggle.Content = row.IsExpanded ? "\u25BE" : "\u25B8";
-            ApplyExpansionState();
+            Background = Brushes.Transparent,
+            Padding = new Thickness(3, 0, 3, 0),
+            Margin = new Thickness(2, 0, 5, 0),
+            VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Child = glyph
         };
 
-        return toggle;
+        button.PointerPressed += (_, e) =>
+        {
+            ToggleRow(row);
+            e.Handled = true;
+        };
+
+        row.ExpandGlyph = glyph;
+        return button;
     }
 
     private void BuildPropertyRow(
@@ -446,14 +454,25 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
         }
     }
 
+    private void ToggleRow(RowInfo row)
+    {
+        row.IsExpanded = !row.IsExpanded;
+        if (row.ExpandGlyph != null)
+        {
+            row.ExpandGlyph.Text = row.IsExpanded ? "\u25BE" : "\u25B8";
+        }
+
+        ApplyExpansionState();
+    }
+
     private void SetCategoriesExpanded(bool expanded)
     {
         foreach (var row in _categoryRows)
         {
             row.IsExpanded = expanded;
-            if (row.ExpandButton != null)
+            if (row.ExpandGlyph != null)
             {
-                row.ExpandButton.IsChecked = expanded;
+                row.ExpandGlyph.Text = expanded ? "\u25BE" : "\u25B8";
             }
         }
 
@@ -541,7 +560,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
         public int Level { get; } = level;
         public bool IsExpanded { get; set; } = true;
         public IPropertyGridCellInfo? CellInfo { get; set; }
-        public ToggleButton? ExpandButton { get; set; }
+        public TextBlock? ExpandGlyph { get; set; }
         public List<RowInfo> Children { get; } = [];
     }
 }
