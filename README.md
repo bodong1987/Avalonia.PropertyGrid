@@ -97,7 +97,12 @@ public class SimpleObject : ReactiveObject
 Open `Avalonia.PropertyGrid.sln`, change config to `Development`, set `Avalonia.PropertyGrid.Samples.Desktop` as startup project, build and run it.  
 
 ## How to build Online Demo
-run `dotnet publish` under `Samples/Avalonia.PropertyGrid.Samples.Browser`. This may end up taking several minutes.    
+Install the WebAssembly build tools once on the build machine, then run `dotnet publish` under `Samples/Avalonia.PropertyGrid.Samples.Browser`. This may end up taking several minutes.    
+```
+dotnet workload install wasm-tools-net10
+```
+**The `wasm-tools-net10` workload is required.** Without it the native SkiaSharp/HarfBuzz libraries are not linked into `dotnet.native.wasm`, and the page fails at runtime with `System.DllNotFoundException: libSkiaSharp`. `dotnet publish` only prints a `@(NativeFileReference) is not empty, but the native references won't be linked in` warning in that case.  
+Visitors of the published site do not need to install anything, only a browser with WebAssembly support.  
 **Because of the bug in .net 8.0, you must use .net 9.0, otherwise you will encounter errors when running**  
 
 ## CJK Fonts on Browser / Android

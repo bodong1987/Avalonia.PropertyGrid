@@ -98,7 +98,12 @@ public class SimpleObject : ReactiveObject
 打开`Avalonia.PropertyGrid.sln`，将配置更改为`Development`，选择`Avalonia.PropertyGrid.Samples.Desktop`项目作为启动项目，编译和运行它即可。  
 
 ## 如何构建在线演示
-在`Samples/Avalonia.PropertyGrid.Samples.Browser`下运行`dotnet publish`。这可能需要几分钟。    
+先在构建机上一次性安装 WebAssembly 构建工具，然后在`Samples/Avalonia.PropertyGrid.Samples.Browser`下运行`dotnet publish`。这可能需要几分钟。    
+```
+dotnet workload install wasm-tools-net10
+```
+**必须安装`wasm-tools-net10`工作负载。** 否则 SkiaSharp/HarfBuzz 的原生库不会被链接进`dotnet.native.wasm`，页面运行时会报`System.DllNotFoundException: libSkiaSharp`，而`dotnet publish`在这种情况下只会输出一条`@(NativeFileReference) is not empty, but the native references won't be linked in`警告。  
+访问已发布网页的用户无需安装任何东西，只需要支持 WebAssembly 的浏览器。  
 **由于.net 8.0中的一个bug，您必须使用.net 9.0，否则在运行时会遇到错误**  
 
 ## Browser / Android 平台的中文显示
