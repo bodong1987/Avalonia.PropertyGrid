@@ -10,7 +10,7 @@
   <!-- package related -->
   <PropertyGroup>
       <PackageId>$(Authors).Avalonia.PropertyGrid</PackageId>
-      <Version>12.2.2</Version>
+      <Version>12.2.2.1</Version>
       <Description>A PropertyGrid control implementation for Avalonia</Description>
       <PackageTags>Avalonia;PropertyGrid;AvaloniaControls;AvaloniaSamples</PackageTags>
       <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">True</GeneratePackageOnBuild>
