@@ -37,13 +37,6 @@
 	        <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         
-        <Style Selector="lc|PropertyGrid Button#OptionsButton">
-	        <Setter Property="Margin" Value="2"/>
-	        <Setter Property="Padding" Value="2"/>
-	        <Setter Property="VerticalAlignment" Value="Center"/>
-	        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        
         <Style Selector="lc|PropertyGrid Grid#InternalHeaderGrid">
 	        <Setter Property="Margin" Value="2"/>
         </Style>
@@ -71,7 +64,10 @@
 			         Text="{Binding $parent[lc:PropertyGrid].ViewModel.FilterPattern.FilterText}" ></TextBox>
 			<Button Grid.Row="0" Grid.Column="1" x:Name="OptionsButton"
 			        Click="OnOptionsButtonClicked"
-			        ToolTip.Tip="{ll:Localize MainOptionSettingsTooltip}">
+			        ToolTip.Tip="{ll:Localize MainOptionSettingsTooltip}"
+			        Margin="2" Padding="2"
+			        VerticalAlignment="Center" VerticalContentAlignment="Center"
+			        HorizontalAlignment="Center" HorizontalContentAlignment="Center">
 				<Button.Content>
 					<Image Source="/Assets/Images/options.png" Width="24" Height="24"/>
 				</Button.Content>
