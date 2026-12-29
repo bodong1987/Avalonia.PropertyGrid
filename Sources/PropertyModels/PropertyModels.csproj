@@ -10,7 +10,7 @@
   <!-- package related -->
   <PropertyGroup>
       <PackageId>$(Authors).$(AssemblyName)</PackageId>
-      <Version>12.0.1</Version>
+      <Version>12.0.2</Version>
       <Description>Some simple object model class libraries, originally used in the Avalonia.PropertyGrid project, were later split into an independent package in order to achieve the separation of data and presentation.</Description>
       <PackageTags>Avalonia;PropertyGrid;AvaloniaControls;ObjectModel;ComponentModel</PackageTags>
       <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">True</GeneratePackageOnBuild>
