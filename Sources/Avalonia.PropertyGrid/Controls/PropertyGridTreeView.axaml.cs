@@ -167,18 +167,20 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                 MinHeight = 24
             };
 
-            var headerGrid = new Grid();
-            headerGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            headerGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+            var headerPanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(4, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
 
             var headerText = new TextBlock
             {
                 FontWeight = FontWeight.Bold,
-                Margin = new Thickness(6, 2, 2, 2),
+                Margin = new Thickness(2, 2, 2, 2),
                 VerticalAlignment = VerticalAlignment.Center
             };
             headerText.SetLocalizeBinding(TextBlock.TextProperty, categoryInfo.Key);
-            headerGrid.Children.Add(headerText);
 
             var info = new PropertyGridCellInfo(null)
             {
@@ -196,10 +198,9 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
             headerBorder.PointerPressed += (_, _) => ToggleRow(categoryRow);
 
-            var toggle = CreateExpandButton(categoryRow);
-            Grid.SetColumn(toggle, 1);
-            headerGrid.Children.Add(toggle);
-            headerBorder.Child = headerGrid;
+            headerPanel.Children.Add(CreateExpandButton(categoryRow));
+            headerPanel.Children.Add(headerText);
+            headerBorder.Child = headerPanel;
             RowsPanel.Children.Add(headerBorder);
 
             List<PropertyDescriptor> properties;
@@ -353,9 +354,20 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             var namePanel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Margin = new Thickness(6 + level * 14, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center
+                Margin = new Thickness(4, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Stretch
             };
+
+            for (var i = 1; i < level; i++)
+            {
+                namePanel.Children.Add(new Border
+                {
+                    Width = 14,
+                    BorderBrush = SeparatorBrush,
+                    BorderThickness = new Thickness(0, 0, 1, 0),
+                    VerticalAlignment = VerticalAlignment.Stretch
+                });
+            }
 
             var row = new RowInfo(rowBorder, parentRow, level) { IsExpanded = Owner.AllCategoriesExpanded };
             parentRow?.Children.Add(row);
@@ -372,6 +384,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                 namePanel.Children.Add(new Border { Width = 14 });
             }
 
+            nameControl.VerticalAlignment = VerticalAlignment.Center;
             namePanel.Children.Add(nameControl);
             grid.Children.Add(namePanel);
             Grid.SetColumn(namePanel, 0);
