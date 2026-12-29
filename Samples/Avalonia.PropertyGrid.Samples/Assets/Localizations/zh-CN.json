@@ -6,6 +6,8 @@
     "Custom-Objects": "自定义对象",
     "Custom-CellEdit": "自定义栅格编辑器",
     "Dynamic_Visibility": "动态可见性",
+    "View_Compare": "视图对比",
+    "View_Compare_Helper": "左侧为平铺视图（类似 OfficeView），右侧为经典树形视图。两个 PropertyGrid 编辑同一个对象，任意一侧的修改都会立即同步到另一侧。",
     "Custom-Appearance": "自定义外观",
     "On": "开",
     "Off": "关",

@@ -150,6 +150,20 @@
                     </Border>
                 </Grid>
             </TabItem>
+            <TabItem Header="{ll:Localize View_Compare}">
+                <Grid RowDefinitions="*, Auto">
+                    <ScrollViewer>
+                        <Grid ColumnDefinitions="1*,2,1*">
+                            <GridSplitter Grid.Row="0" Grid.Column="1"></GridSplitter>
+                            <pgc:PropertyGrid Grid.Row="0" Grid.Column="0" Margin="2" DataContext="{Binding SyncObject}" ViewType="Tiled"></pgc:PropertyGrid>
+                            <pgc:PropertyGrid Grid.Row="0" Margin="2" Grid.Column="2" DataContext="{Binding SyncObject}" ViewType="Tree"></pgc:PropertyGrid>
+                        </Grid>
+                    </ScrollViewer>
+                    <Border Grid.Row="1" Classes="thin" Margin="16" Padding="16">
+                        <TextBlock FontSize="16" HorizontalAlignment="Stretch" TextWrapping="Wrap" Text="{ll:Localize View_Compare_Helper}"></TextBlock>
+                    </Border>
+                </Grid>
+            </TabItem>
             <TabItem Header="{ll:Localize Dynamic_Visibility}">
                 <ScrollViewer>
                     <pgc:PropertyGrid Margin="4" DataContext="{Binding DynamicVisibility}" NameWidth="450">

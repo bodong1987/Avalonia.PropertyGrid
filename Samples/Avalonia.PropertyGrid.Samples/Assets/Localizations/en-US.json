@@ -5,6 +5,8 @@
     "Custom-CellEdit": "Custom CellEdit",    
     "Custom-Appearance": "Custom Appearance",
     "Dynamic_Visibility": "Dynamic Visibility",
+    "View_Compare": "View Compare",
+    "View_Compare_Helper": "Compare the tiled (OfficeView style) view on the left with the classic tree view on the right. Both grids edit the same object, so changes are reflected immediately on both sides.",
     "Self_s_Properties": "Self's Properties",
     "Show_Category": "Show Category",
     "Allow_Filter": "Allow Filter",
