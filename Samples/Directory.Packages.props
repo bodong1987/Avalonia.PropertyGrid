@@ -17,9 +17,10 @@
     <PackageVersion Include="Avalonia.Browser" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Android" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Themes.Simple" Version="12.2.2" />
-    <PackageVersion Include="bodong.Avalonia.PropertyGrid" Version="12.2.2" />
+    <PackageVersion Include="bodong.Avalonia.PropertyGrid" Version="12.2.2.1" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageVersion Include="Quick.AvaloniaFonts.SourceHanSansCN" Version="1.0.0" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.3" />
+    <PackageVersion Include="Xamarin.AndroidX.AppCompat" Version="1.8.0" />
   </ItemGroup>
 </Project>

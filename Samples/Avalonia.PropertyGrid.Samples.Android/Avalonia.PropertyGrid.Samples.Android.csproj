@@ -24,6 +24,8 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
+    <!-- Pin the AndroidX family to a consistent set; see the duplicate AnimatorKt classes issue. -->
+    <PackageReference Include="Xamarin.AndroidX.AppCompat" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
   </ItemGroup>
 
