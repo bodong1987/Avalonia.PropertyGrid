@@ -500,7 +500,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             var parent = row.Parent;
             while (parent != null)
             {
-                if (!parent.IsExpanded)
+                if (!parent.IsExpanded || parent.CellInfo?.IsVisible == false)
                 {
                     ancestorsExpanded = false;
                     break;

@@ -42,45 +42,6 @@
 	        <Setter Property="Padding" Value="2"/>
 	        <Setter Property="VerticalAlignment" Value="Center"/>
 	        <Setter Property="VerticalContentAlignment" Value="Center"/>
-	        <Setter Property="ContentTemplate">
-		        <!-- ReSharper disable once Xaml.RedundantResource -->
-		        <DataTemplate>
-			        <Image Source="/Assets/Images/options.png"
-			               Width="24"
-			               Height="24"/>
-		        </DataTemplate>
-	        </Setter>
-	        <Setter Property="ContextMenu">
-		        <ContextMenu x:Name="OptionsContextMenu">
-						<MenuItem Header="{ll:Localize IsAutoNameWidth}" IsChecked="{Binding $parent[lc:PropertyGrid].IsAutoNameWidth, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize ShowStyle}"/>
-						<MenuItem Header="{ll:Localize IsCategoryVisible}" IsChecked="{Binding $parent[lc:PropertyGrid].IsCategoryVisible, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize ShowStyle}"/>
-						<MenuItem Header="{ll:Localize UseRegex}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewModel.FilterPattern.UseRegex, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize UseRegex}"/>
-						<MenuItem Header="{ll:Localize IgnoreCase}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewModel.FilterPattern.IgnoreCase, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize IgnoreCase}"/>
-						<Separator></Separator>
-						<MenuItem Header="{ll:Localize IsQuickFilterVisible}" IsChecked="{Binding $parent[lc:PropertyGrid].IsQuickFilterVisible, Mode=TwoWay}" ToggleType="CheckBox"></MenuItem>
-						<MenuItem Header="{ll:Localize IsTitleVisible}" IsChecked="{Binding $parent[lc:PropertyGrid].IsTitleVisible, Mode=TwoWay}" ToggleType="CheckBox"></MenuItem>
-						<Separator></Separator>
-						<MenuItem Header="{ll:Localize View}">
-							<MenuItem Header="{ll:Localize Tiled}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewType, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lc:PropertyGridViewType.Tiled}, Mode=TwoWay}" ToggleType="Radio"/>
-							<MenuItem Header="{ll:Localize TreeView}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewType, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lc:PropertyGridViewType.Tree}, Mode=TwoWay}" ToggleType="Radio"/>
-						</MenuItem>
-						<MenuItem Header="{ll:Localize LayoutStyle}">
-							<MenuItem Header="{ll:Localize Tree}" IsChecked="{Binding $parent[lc:PropertyGrid].LayoutStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridLayoutStyle.Tree}, Mode=TwoWay}" ToggleType="Radio"/>
-							<MenuItem Header="{ll:Localize Inline}" IsChecked="{Binding $parent[lc:PropertyGrid].LayoutStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridLayoutStyle.Inline}, Mode=TwoWay}" ToggleType="Radio"/>
-						</MenuItem>
-						<MenuItem Header="{ll:Localize CategoryOrder}">
-							<MenuItem Header="{ll:Localize Builtin}" IsChecked="{Binding $parent[lc:PropertyGrid].CategoryOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Builtin}, Mode=TwoWay}" ToggleType="Radio"/>
-							<MenuItem Header="{ll:Localize Alphabetic}" IsChecked="{Binding $parent[lc:PropertyGrid].CategoryOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Alphabetic}, Mode=TwoWay}" ToggleType="Radio"/>
-						</MenuItem>
-						<MenuItem Header="{ll:Localize PropertyOrder}">
-							<MenuItem Header="{ll:Localize Builtin}" IsChecked="{Binding $parent[lc:PropertyGrid].PropertyOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Builtin}, Mode=TwoWay}" ToggleType="Radio"/>
-							<MenuItem Header="{ll:Localize Alphabetic}" IsChecked="{Binding $parent[lc:PropertyGrid].PropertyOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Alphabetic}, Mode=TwoWay}" ToggleType="Radio"/>
-						</MenuItem>
-						<Separator></Separator>
-						<MenuItem Header="{ll:Localize ExpandAll}" Click="OnExpandAllClicked"></MenuItem>
-						<MenuItem Header="{ll:Localize CollapseAll}" Click="OnCollapseAllClicked"></MenuItem>
-					</ContextMenu>
-	        </Setter>
         </Style>
         
         <Style Selector="lc|PropertyGrid Grid#InternalHeaderGrid">
@@ -111,6 +72,40 @@
 			<Button Grid.Row="0" Grid.Column="1" x:Name="OptionsButton"
 			        Click="OnOptionsButtonClicked"
 			        ToolTip.Tip="{ll:Localize MainOptionSettingsTooltip}">
+				<Button.Content>
+					<Image Source="/Assets/Images/options.png" Width="24" Height="24"/>
+				</Button.Content>
+				<Button.ContextMenu>
+					<ContextMenu x:Name="OptionsContextMenu">
+						<MenuItem Header="{ll:Localize IsAutoNameWidth}" IsChecked="{Binding $parent[lc:PropertyGrid].IsAutoNameWidth, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize ShowStyle}"/>
+						<MenuItem Header="{ll:Localize IsCategoryVisible}" IsChecked="{Binding $parent[lc:PropertyGrid].IsCategoryVisible, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize ShowStyle}"/>
+						<MenuItem Header="{ll:Localize UseRegex}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewModel.FilterPattern.UseRegex, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize UseRegex}"/>
+						<MenuItem Header="{ll:Localize IgnoreCase}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewModel.FilterPattern.IgnoreCase, Mode=TwoWay}" ToggleType="CheckBox" ToolTip.Tip="{ll:Localize IgnoreCase}"/>
+						<Separator></Separator>
+						<MenuItem Header="{ll:Localize IsQuickFilterVisible}" IsChecked="{Binding $parent[lc:PropertyGrid].IsQuickFilterVisible, Mode=TwoWay}" ToggleType="CheckBox"></MenuItem>
+						<MenuItem Header="{ll:Localize IsTitleVisible}" IsChecked="{Binding $parent[lc:PropertyGrid].IsTitleVisible, Mode=TwoWay}" ToggleType="CheckBox"></MenuItem>
+						<Separator></Separator>
+						<MenuItem Header="{ll:Localize View}">
+							<MenuItem Header="{ll:Localize Tiled}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewType, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lc:PropertyGridViewType.Tiled}, Mode=TwoWay}" ToggleType="Radio"/>
+							<MenuItem Header="{ll:Localize TreeView}" IsChecked="{Binding $parent[lc:PropertyGrid].ViewType, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lc:PropertyGridViewType.Tree}, Mode=TwoWay}" ToggleType="Radio"/>
+						</MenuItem>
+						<MenuItem Header="{ll:Localize LayoutStyle}">
+							<MenuItem Header="{ll:Localize Tree}" IsChecked="{Binding $parent[lc:PropertyGrid].LayoutStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridLayoutStyle.Tree}, Mode=TwoWay}" ToggleType="Radio"/>
+							<MenuItem Header="{ll:Localize Inline}" IsChecked="{Binding $parent[lc:PropertyGrid].LayoutStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridLayoutStyle.Inline}, Mode=TwoWay}" ToggleType="Radio"/>
+						</MenuItem>
+						<MenuItem Header="{ll:Localize CategoryOrder}">
+							<MenuItem Header="{ll:Localize Builtin}" IsChecked="{Binding $parent[lc:PropertyGrid].CategoryOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Builtin}, Mode=TwoWay}" ToggleType="Radio"/>
+							<MenuItem Header="{ll:Localize Alphabetic}" IsChecked="{Binding $parent[lc:PropertyGrid].CategoryOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Alphabetic}, Mode=TwoWay}" ToggleType="Radio"/>
+						</MenuItem>
+						<MenuItem Header="{ll:Localize PropertyOrder}">
+							<MenuItem Header="{ll:Localize Builtin}" IsChecked="{Binding $parent[lc:PropertyGrid].PropertyOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Builtin}, Mode=TwoWay}" ToggleType="Radio"/>
+							<MenuItem Header="{ll:Localize Alphabetic}" IsChecked="{Binding $parent[lc:PropertyGrid].PropertyOrderStyle, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static lvm:PropertyGridOrderStyle.Alphabetic}, Mode=TwoWay}" ToggleType="Radio"/>
+						</MenuItem>
+						<Separator></Separator>
+						<MenuItem Header="{ll:Localize ExpandAll}" Click="OnExpandAllClicked"></MenuItem>
+						<MenuItem Header="{ll:Localize CollapseAll}" Click="OnCollapseAllClicked"></MenuItem>
+					</ContextMenu>
+				</Button.ContextMenu>
 			</Button>
 			<lc:CheckedMask Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
 			                x:Name="FastFilterBox"
