@@ -42,6 +42,9 @@ public class SingleSelectListViewModel : MiniReactiveObject
 
     private double _minWidth;
 
+    /// <summary>
+    /// Gets or sets the minimum width of the generated item controls.
+    /// </summary>
     public double MinWidth
     {
         get => _minWidth;
@@ -59,6 +62,9 @@ public class SingleSelectListViewModel : MiniReactiveObject
 
     private double _minHeight;
 
+    /// <summary>
+    /// Gets or sets the minimum height of the generated item controls.
+    /// </summary>
     public double MinHeight
     {
         get => _minHeight;
@@ -257,12 +263,18 @@ public class SingleSelectListItemViewModel : MiniReactiveObject
         }
     }
 
+    /// <summary>
+    /// Gets or sets the minimum width of the generated item controls.
+    /// </summary>
     public double MinWidth
     {
         get;
         set => SetProperty(ref field, value);
     }
 
+    /// <summary>
+    /// Gets or sets the minimum height of the generated item controls.
+    /// </summary>
     public double MinHeight
     {
         get;
@@ -275,5 +287,6 @@ public class SingleSelectListItemViewModel : MiniReactiveObject
     /// <value>The name.</value>
     public string Name => Value?.ToString() ?? string.Empty;
 
+    /// <inheritdoc />
     public override string ToString() => $"{Name}[{IsChecked}]";
 }

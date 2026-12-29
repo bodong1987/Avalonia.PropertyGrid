@@ -180,6 +180,7 @@ public class TextBlockInlinesBindingDataModel : ReactiveObject
     }
 
     #region IDisposable 释放弱订阅
+    /// <inheritdoc />
     protected override void Dispose( bool disposing )
     {
         if ( _disposed )

@@ -48,3 +48,11 @@ resharper_arrange_namespace_body_highlighting = none
 resharper_base_object_get_hash_code_call_in_get_hash_code_highlighting = none
 resharper_invert_if_highlighting = none
 resharper_convert_to_extension_block_highlighting = none
+
+# Samples and unit tests are not libraries; XML documentation warnings are not relevant there.
+# Library projects under Sources/ keep CS1591 enabled and document their public API.
+[Samples/**/*.cs]
+dotnet_diagnostic.CS1591.severity = none
+
+[UnitTests/**/*.cs]
+dotnet_diagnostic.CS1591.severity = none

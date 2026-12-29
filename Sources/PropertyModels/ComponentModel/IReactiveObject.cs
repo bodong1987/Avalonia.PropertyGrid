@@ -81,16 +81,24 @@ public class MiniReactiveObject : IReactiveObject, IDisposable
     }
     #endregion
 
+    /// <summary>
+    /// Indicates whether this instance has been disposed.
+    /// </summary>
     protected bool _disposed = false;
     // ============================
     // 标准 IDisposable（基类实现）
     // ============================
+    /// <inheritdoc />
     public void Dispose( )
     {
         Dispose ( true );
         GC.SuppressFinalize ( this );
     }
 
+    /// <summary>
+    /// Releases the resources used by this instance.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release managed resources.</param>
     protected virtual void Dispose( bool disposing )
     {
         if ( _disposed )
@@ -104,6 +112,9 @@ public class MiniReactiveObject : IReactiveObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Finalizes an instance of the <see cref="MiniReactiveObject"/> class.
+    /// </summary>
     ~MiniReactiveObject( )
     {
         Dispose ( false );
@@ -225,6 +236,7 @@ public class ReactiveObject : MiniReactiveObject
     // ============================
     // 子类释放：取消自己的事件
     // ============================
+    /// <inheritdoc />
     protected override void Dispose( bool disposing )
     {
         if ( disposing )
