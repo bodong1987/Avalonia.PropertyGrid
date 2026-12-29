@@ -56,7 +56,15 @@ public class EnumValueWrapper
     /// <param name="value">The value.</param>
     public EnumValueWrapper(Enum value)
     {
+#if NETSTANDARD2_0
+        // netstandard2.0 Debug.Assert has no [DoesNotReturnIf] annotation, so it does not narrow 'value'.
+        if (value == null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+#else
         Debug.Assert(value != null);
+#endif
 
         Value = value;
 
@@ -74,7 +82,15 @@ public class EnumValueWrapper
     /// <param name="displayName">The display name.</param>
     public EnumValueWrapper(Enum value, string displayName)
     {
+#if NETSTANDARD2_0
+        // netstandard2.0 Debug.Assert has no [DoesNotReturnIf] annotation, so it does not narrow 'value'.
+        if (value == null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+#else
         Debug.Assert(value != null);
+#endif
 
         Value = value;
         DisplayName = displayName;

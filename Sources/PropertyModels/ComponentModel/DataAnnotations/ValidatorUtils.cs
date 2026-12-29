@@ -74,7 +74,12 @@ public static class ValidatorUtils
         try
         {
             return Validator.TryValidateValue(
+#if NET8_0_OR_GREATER
                 value,
+#else
+                // NET6/NET7/netstandard2.1 reference assemblies declare 'object value' as non-nullable.
+                value!,
+#endif
                 context,
                 results,
                 property.GetCustomAttributes<ValidationAttribute>()

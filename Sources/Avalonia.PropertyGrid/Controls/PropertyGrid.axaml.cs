@@ -1133,7 +1133,7 @@ public partial class PropertyGrid : UserControl, IPropertyGrid
 
             expander.TemplateApplied += (_, _) =>
             {
-                var contentPresenter = expander.GetTemplateChildren()
+                var contentPresenter = expander.GetTemplateDescendants()
                     .OfType<ContentPresenter>()
                     .FirstOrDefault(c => c.Name == "PART_ContentPresenter");
     
