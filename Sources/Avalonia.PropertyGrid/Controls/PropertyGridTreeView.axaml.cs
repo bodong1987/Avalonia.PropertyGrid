@@ -225,7 +225,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                                      autoCollapse?.ShouldAutoCollapse(categoryInfo.Key) != true;
             if (categoryRow.ExpandGlyph != null)
             {
-                categoryRow.ExpandGlyph.Text = categoryRow.IsExpanded ? "\u25BE" : "\u25B8";
+                categoryRow.ExpandGlyph.Text = categoryRow.IsExpanded ? "\u25BC" : "\u25B6";
             }
         }
     }
@@ -243,7 +243,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             : vm.AllProperties;
     }
 
-    private Border CreateExpandButton(RowInfo row, double fontSize = 10)
+    private Border CreateExpandButton(RowInfo row, double fontSize = 12)
     {
         var glyph = new TextBlock
         {
@@ -251,15 +251,16 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             Foreground = new SolidColorBrush(Colors.Gray),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Text = row.IsExpanded ? "\u25BE" : "\u25B8"
+            Text = row.IsExpanded ? "\u25BC" : "\u25B6"
         };
 
         var button = new Border
         {
             Background = Brushes.Transparent,
-            Padding = new Thickness(3, 0, 3, 0),
-            Margin = new Thickness(2, 0, 5, 0),
-            VerticalAlignment = VerticalAlignment.Stretch,
+            Width = 16,
+            Height = 16,
+            Margin = new Thickness(0, 0, 4, 0),
+            VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
             Child = glyph
         };
@@ -359,7 +360,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             {
                 namePanel.Children.Add(new Border
                 {
-                    Width = 14,
+                    Width = 20,
                     BorderBrush = SeparatorBrush,
                     BorderThickness = new Thickness(0, 0, 1, 0),
                     VerticalAlignment = VerticalAlignment.Stretch
@@ -378,7 +379,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             }
             else
             {
-                namePanel.Children.Add(new Border { Width = 14 });
+                namePanel.Children.Add(new Border { Width = 20 });
             }
 
             nameControl.VerticalAlignment = VerticalAlignment.Center;
@@ -469,7 +470,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
         row.IsExpanded = !row.IsExpanded;
         if (row.ExpandGlyph != null)
         {
-            row.ExpandGlyph.Text = row.IsExpanded ? "\u25BE" : "\u25B8";
+            row.ExpandGlyph.Text = row.IsExpanded ? "\u25BC" : "\u25B6";
         }
 
         ApplyExpansionState();
@@ -482,7 +483,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             row.IsExpanded = expanded;
             if (row.ExpandGlyph != null)
             {
-                row.ExpandGlyph.Text = expanded ? "\u25BE" : "\u25B8";
+                row.ExpandGlyph.Text = expanded ? "\u25BC" : "\u25B6";
             }
         }
 
