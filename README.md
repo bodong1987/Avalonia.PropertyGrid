@@ -26,6 +26,7 @@ Its main features are:
 * Support adjust the width of the property name and property value by drag the title
 * Support localization and realtime change language without restart
 * Support web  
+* Support two views that can be switched at any time: the tiled (OfficeView-style) view and the classic tree view (new in v12.2.2, see [Views](#views))  
 
 <a href="https://bodong1987.github.io/Avalonia.PropertyGrid/" target="_blank"> → View Online Demo</a>  
 
@@ -100,6 +101,10 @@ PropertyGrid ships with two views that can be switched at any time from the gear
 * `PropertyGridViewType.Tree`: classic tree view, similar to the WinForms PropertyGrid. `CategoryAttribute` becomes a collapsible category row, properties without a category are grouped under `Misc`, and expandable objects (`ExpandableObjectConverter`) are shown as indented child rows instead of nested property grids. Rows share the resizable name/value columns.
 
 Both view instances are kept alive, so switching back preserves expansion and filter state. Override `CreatePropertyGridView` in a subclass to plug in a custom `IPropertyGridView`.
+
+![tree-view](./Docs/Images/tree-view.png)  
+
+The Sample application has a **View Compare** page showing both views side by side on the same object. You can switch views from the gear options menu (View → Tiled / TreeView) or with the `ViewType` combo box on the Basic Features page.
 
 ## How to Debug
 Open `Avalonia.PropertyGrid.sln`, change config to `Development`, set `Avalonia.PropertyGrid.Samples.Desktop` as startup project, build and run it.  
@@ -671,3 +676,6 @@ v11.3.0.18
 
 v11.3.0.21
 * New display and editing support for common containers has been added, but there are certain limitations. Containers that implement observable interfaces will not have the ability to dynamically add, delete, clear, and other operations.
+
+v12.2.2
+* Added a classic tree view (`PropertyGridViewType.Tree`) that can be switched at runtime through `ViewType`. `CategoryAttribute` becomes a collapsible category row and expandable objects become indented child rows instead of nested property grids. See the [Views](#views) section.

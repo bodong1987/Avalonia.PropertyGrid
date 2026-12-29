@@ -27,6 +27,7 @@
 * 支持通过拖动标题调整属性名称和属性值的宽度
 * 支持本地化和实时更改语言而无需重启
 * 支持Web  
+* 支持两种可随时切换的视图：平铺视图（类似 OfficeView）与经典树形视图（v12.2.2 新增，参见[视图](#视图)）  
 
 <a href="https://bodong1987.github.io/Avalonia.PropertyGrid/" target="_blank"> → 查看在线演示</a>
 
@@ -101,6 +102,10 @@ PropertyGrid 提供两种视图，可随时通过右上角的齿轮选项菜单�
 * `PropertyGridViewType.Tree`：经典树形视图，类似 WinForms 的 PropertyGrid。`CategoryAttribute` 表现为可折叠的分类行，无分类的属性归入 `Misc`，可展开对象（`ExpandableObjectConverter`）以缩进子行展示，不再嵌套 PropertyGrid。各行共享可调整宽度的名称/值列。
 
 两种视图实例都会保留，切回时展开状态与过滤状态不会丢失。子类可重写 `CreatePropertyGridView` 接入自定义的 `IPropertyGridView`。
+
+![tree-view](./Docs/Images/tree-view.png)  
+
+示例程序的「视图对比」页把两种视图并排展示在同一对象上；也可以通过右上角的齿轮选项菜单（View → Tiled / TreeView）或「基础特性」页底部的 `ViewType` 下拉框切换。
 
 ## 如何调试
 打开`Avalonia.PropertyGrid.sln`，将配置更改为`Development`，选择`Avalonia.PropertyGrid.Samples.Desktop`项目作为启动项目，编译和运行它即可。  
@@ -660,3 +665,6 @@ v11.3.0.18
 
 v11.3.0.21
 * 新增了针对普通容器的显示和编辑支持，但是有一定限制，为实现可观察接口的容器将不具备动态新增、删除、清空等操作的能力。
+
+v12.2.2
+* 新增经典树形视图（`PropertyGridViewType.Tree`），可通过 `ViewType` 在运行时随时切换。`CategoryAttribute` 表现为可折叠的分类行，可展开对象改为缩进子行展示，不再嵌套 PropertyGrid。详见[视图](#视图)一节。
