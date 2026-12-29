@@ -215,6 +215,7 @@
     "GenError": "生成一个错误",
     "Operation": "操作",
     "NumberWithOperations": "含操作的数值",
+    "View_Type": "视图",
     "CellEdit_Alignment": "栅格编辑器对齐模式",
     "ServiceDefaultView": "服务[默认视图]",
     "ServiceVerticalView": "服务[垂直视图]",

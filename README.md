@@ -93,6 +93,14 @@ public class SimpleObject : ReactiveObject
 ```
 
 
+## Views
+PropertyGrid ships with two views that can be switched at any time from the gear options menu (View submenu), or by setting the `ViewType` property:
+
+* `PropertyGridViewType.Tiled` (default): category Expander based view, similar to the DevExpress OfficeView.
+* `PropertyGridViewType.Tree`: classic tree view, similar to the WinForms PropertyGrid. `CategoryAttribute` becomes a collapsible category row, properties without a category are grouped under `Misc`, and expandable objects (`ExpandableObjectConverter`) are shown as indented child rows instead of nested property grids. Rows share the resizable name/value columns.
+
+Both view instances are kept alive, so switching back preserves expansion and filter state. Override `CreatePropertyGridView` in a subclass to plug in a custom `IPropertyGridView`.
+
 ## How to Debug
 Open `Avalonia.PropertyGrid.sln`, change config to `Development`, set `Avalonia.PropertyGrid.Samples.Desktop` as startup project, build and run it.  
 

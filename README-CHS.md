@@ -94,6 +94,14 @@ public class SimpleObject : ReactiveObject
 
 ```
 
+## 视图
+PropertyGrid 提供两种视图，可随时通过右上角的齿轮选项菜单（View 子菜单）切换，也可直接设置 `ViewType` 属性：
+
+* `PropertyGridViewType.Tiled`（默认）：基于分类 Expander 的平铺视图，类似 DevExpress 的 OfficeView。
+* `PropertyGridViewType.Tree`：经典树形视图，类似 WinForms 的 PropertyGrid。`CategoryAttribute` 表现为可折叠的分类行，无分类的属性归入 `Misc`，可展开对象（`ExpandableObjectConverter`）以缩进子行展示，不再嵌套 PropertyGrid。各行共享可调整宽度的名称/值列。
+
+两种视图实例都会保留，切回时展开状态与过滤状态不会丢失。子类可重写 `CreatePropertyGridView` 接入自定义的 `IPropertyGridView`。
+
 ## 如何调试
 打开`Avalonia.PropertyGrid.sln`，将配置更改为`Development`，选择`Avalonia.PropertyGrid.Samples.Desktop`项目作为启动项目，编译和运行它即可。  
 

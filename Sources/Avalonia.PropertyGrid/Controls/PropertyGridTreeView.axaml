@@ -4,8 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="900"
              x:Class="Avalonia.PropertyGrid.Controls.PropertyGridTreeView">
-    <TreeView x:Name="PropertiesTree"
-              Background="Transparent"
-              BorderThickness="0"
-              Padding="0"/>
+    <ScrollViewer x:Name="RowsScrollViewer"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="0">
+        <StackPanel x:Name="RowsPanel" Orientation="Vertical" Spacing="0"/>
+    </ScrollViewer>
 </UserControl>

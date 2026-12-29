@@ -6,6 +6,7 @@ using System.Runtime.Serialization;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.PropertyGrid.Controls.Implements;
 using Avalonia.PropertyGrid.Localization;
 using Avalonia.PropertyGrid.Services;
@@ -19,14 +20,19 @@ using PropertyModels.Utils;
 namespace Avalonia.PropertyGrid.Controls;
 
 /// <summary>
-/// Classic tree view of a property grid: category rows are root nodes and expandable
-/// objects become child rows instead of nested property grids.
+/// Classic tree view of a property grid: category rows are root groups and expandable
+/// objects become indented child rows instead of nested property grids.
+/// Rows are drawn as a compact grid with separators, like a standard PropertyGrid control.
 /// </summary>
 public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 {
+    private static readonly IBrush SeparatorBrush = new SolidColorBrush(Colors.Gray, 0.45);
+    private static readonly IBrush CategoryBrush = new SolidColorBrush(Colors.Gray, 0.16);
+
     private readonly PropertyGridExpandableCache _expandableObjectCache = new();
     private readonly PropertyGridCellInfoCache _cellInfoCache = new();
-    private readonly List<TreeViewItem> _categoryItems = [];
+    private readonly List<RowInfo> _rows = [];
+    private readonly List<RowInfo> _categoryRows = [];
     private readonly List<Grid> _rowGrids = [];
     private double _nameWidth = 200;
 
@@ -60,9 +66,13 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
     /// <inheritdoc />
     public void Refresh() => BuildPropertiesView();
 
+
     /// <inheritdoc />
-    public void RefreshVisibilities(string? filterText) =>
+    public void RefreshVisibilities(string? filterText)
+    {
         Owner.FilterCells(Owner.ViewModel, FilterCategory.Default, filterText);
+        ApplyExpansionState();
+    }
 
     /// <inheritdoc />
     public void RefreshReadOnlyState(bool isReadOnly) =>
@@ -81,19 +91,20 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
     public IPropertyGridCellInfoCache GetCellInfoCache() => _cellInfoCache;
 
     /// <inheritdoc />
-    public void ExpandAllCategories() => _categoryItems.ForEach(x => x.IsExpanded = true);
+    public void ExpandAllCategories() => SetCategoriesExpanded(true);
 
     /// <inheritdoc />
-    public void CollapseAllCategories() => _categoryItems.ForEach(x => x.IsExpanded = false);
+    public void CollapseAllCategories() => SetCategoriesExpanded(false);
 
     private void BuildPropertiesView()
     {
-        PropertiesTree.Items.Clear();
-        _categoryItems.Clear();
+        RowsPanel.Children.Clear();
+        _rows.Clear();
+        _categoryRows.Clear();
+        _rowGrids.Clear();
         ClearPropertyChangedObservers(_cellInfoCache.Children);
         _cellInfoCache.Clear();
         _expandableObjectCache.Clear();
-        _rowGrids.Clear();
 
         var target = Owner.ViewModel.Context;
         if (target == null)
@@ -116,7 +127,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                 var properties = GetOrderedRootProperties(target);
                 foreach (var property in properties)
                 {
-                    BuildPropertyRow(target, null, property, _cellInfoCache, null, referencePath);
+                    BuildPropertyRow(target, null, property, _cellInfoCache, null, 0, referencePath);
                 }
             }
         }
@@ -149,19 +160,46 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
         foreach (var categoryInfo in categories)
         {
-            var categoryItem = new TreeViewItem();
-            categoryItem.SetLocalizeBinding(HeaderedItemsControl.HeaderProperty, categoryInfo.Key);
+            var headerBorder = new Border
+            {
+                Background = CategoryBrush,
+                BorderBrush = SeparatorBrush,
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                MinHeight = 24
+            };
+
+            var headerGrid = new Grid();
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+
+            var headerText = new TextBlock
+            {
+                FontWeight = FontWeight.Bold,
+                Margin = new Thickness(6, 2, 2, 2),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            headerText.SetLocalizeBinding(TextBlock.TextProperty, categoryInfo.Key);
+            headerGrid.Children.Add(headerText);
 
             var info = new PropertyGridCellInfo(null)
             {
                 ReferencePath = $"{referencePath}[{categoryInfo.Key}]",
                 Category = categoryInfo.Key,
                 OwnerObject = target,
-                Container = categoryItem,
+                RowContainer = headerBorder,
                 CellType = PropertyGridCellType.Category
             };
             _cellInfoCache.Add(info);
-            _categoryItems.Add(categoryItem);
+
+            var categoryRow = new RowInfo(headerBorder, null, 0) { IsExpanded = true, CellInfo = info };
+            _rows.Add(categoryRow);
+            _categoryRows.Add(categoryRow);
+
+            var toggle = CreateExpandButton(categoryRow, 10);
+            Grid.SetColumn(toggle, 1);
+            headerGrid.Children.Add(toggle);
+            headerBorder.Child = headerGrid;
+            RowsPanel.Children.Add(headerBorder);
 
             List<PropertyDescriptor> properties;
             if (vm.CustomPropertyOrderHandler != null)
@@ -178,12 +216,12 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
             foreach (var property in properties)
             {
-                BuildPropertyRow(target, null, property, info, categoryItem, referencePath);
+                BuildPropertyRow(target, null, property, info, categoryRow, 1, referencePath);
             }
 
-            categoryItem.IsExpanded = Owner.AllCategoriesExpanded &&
-                                      autoCollapse?.ShouldAutoCollapse(categoryInfo.Key) != true;
-            PropertiesTree.Items.Add(categoryItem);
+            categoryRow.IsExpanded = Owner.AllCategoriesExpanded &&
+                                     autoCollapse?.ShouldAutoCollapse(categoryInfo.Key) != true;
+            toggle.IsChecked = categoryRow.IsExpanded;
         }
     }
 
@@ -200,12 +238,40 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             : vm.AllProperties;
     }
 
+    private ToggleButton CreateExpandButton(RowInfo row, double fontSize = 9)
+    {
+        var toggle = new ToggleButton
+        {
+            FontSize = fontSize,
+            Padding = new Thickness(3, 0, 3, 0),
+            Margin = new Thickness(2, 0, 4, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Content = row.IsExpanded ? "\u25BE" : "\u25B8",
+            IsChecked = row.IsExpanded
+        };
+
+        row.ExpandButton = toggle;
+
+        toggle.IsCheckedChanged += (_, _) =>
+        {
+            row.IsExpanded = toggle.IsChecked == true;
+            toggle.Content = row.IsExpanded ? "\u25BE" : "\u25B8";
+            ApplyExpansionState();
+        };
+
+        return toggle;
+    }
+
     private void BuildPropertyRow(
         object target,
         PropertyCellContext? parentContext,
         PropertyDescriptor propertyDescriptor,
         IPropertyGridCellInfoContainer container,
-        TreeViewItem? parentItem,
+        RowInfo? parentRow,
+        int level,
         ReferencePath referencePath)
     {
         referencePath.BeginScope(propertyDescriptor.Name);
@@ -242,8 +308,9 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
             var nameTextBlock = new TextBlock
             {
-                Margin = new Thickness(4),
-                VerticalAlignment = VerticalAlignment.Center
+                Margin = new Thickness(4, 2, 4, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
             };
             var nameArgs = new CustomNameBlockEventArgs(context, nameTextBlock);
             Owner.RaiseViewEvent(nameArgs);
@@ -260,39 +327,83 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                 }
             }
 
+            var rowBorder = new Border
+            {
+                BorderBrush = SeparatorBrush,
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                MinHeight = 24
+            };
+
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition(
                 Owner.IsAutoNameWidth ? GridLength.Auto : new GridLength(_nameWidth)));
+            grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1)));
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
             _rowGrids.Add(grid);
-            grid.Children.Add(nameControl);
-            Grid.SetColumn(nameControl, 0);
 
-            control.Margin = new Thickness(4);
+            var namePanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(6 + level * 14, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var row = new RowInfo(rowBorder, parentRow, level) { IsExpanded = Owner.AllCategoriesExpanded };
+            parentRow?.Children.Add(row);
+            _rows.Add(row);
+
+            var hasChildren = isExpandable && propertyDescriptor.GetValue(target) is { } expandable &&
+                              !_expandableObjectCache.IsExists(expandable);
+            if (hasChildren)
+            {
+                namePanel.Children.Add(CreateExpandButton(row));
+            }
+            else
+            {
+                namePanel.Children.Add(new Border { Width = 14 });
+            }
+
+            namePanel.Children.Add(nameControl);
+            grid.Children.Add(namePanel);
+            Grid.SetColumn(namePanel, 0);
+
+            var verticalSeparator = new Border
+            {
+                Background = SeparatorBrush,
+                VerticalAlignment = VerticalAlignment.Stretch
+            };
+            grid.Children.Add(verticalSeparator);
+            Grid.SetColumn(verticalSeparator, 1);
+
+            // Image editors have no intrinsic size; without a limit they stretch the row.
+            if (control is Image image)
+            {
+                image.MaxHeight = 24;
+                image.MaxWidth = 120;
+                image.StretchDirection = StretchDirection.DownOnly;
+                image.HorizontalAlignment = HorizontalAlignment.Left;
+            }
+
+            control.Margin = new Thickness(4, 1, 4, 1);
+            control.VerticalAlignment = VerticalAlignment.Center;
+            control.HorizontalAlignment = HorizontalAlignment.Stretch;
             grid.Children.Add(control);
-            Grid.SetColumn(control, 1);
+            Grid.SetColumn(control, 2);
             context.Factory?.HandleReadOnlyStateChanged(control, context.IsReadOnly);
 
             control.GotFocus += (_, _) => Owner.RaiseViewEvent(new PropertyGotFocusEventArgs(context));
             control.LostFocus += (_, _) => Owner.RaiseViewEvent(new PropertyLostFocusEventArgs(context));
 
+            var childCountBefore = grid.Children.Count;
             Owner.AppendPropertyOperationUiIfNeed(context, grid, false);
-
-            var item = new TreeViewItem
+            if (grid.Children.Count > childCountBefore)
             {
-                Header = grid,
-                IsExpanded = Owner.AllCategoriesExpanded
-            };
-
-            if (parentItem != null)
-            {
-                parentItem.Items.Add(item);
+                Grid.SetColumn(grid.Children[childCountBefore], 3);
             }
-            else
-            {
-                PropertiesTree.Items.Add(item);
-            }
+
+            rowBorder.Child = grid;
+            RowsPanel.Children.Add(rowBorder);
 
             var cellInfo = new PropertyGridCellInfo(context)
             {
@@ -301,25 +412,20 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                 Category = (container as IPropertyGridCellInfo)?.Category ?? propertyDescriptor.Category,
                 OwnerObject = target,
                 Target = target,
-                Container = (container as IPropertyGridCellInfo)?.Container,
-                RowContainer = item,
+                RowContainer = rowBorder,
                 CellType = PropertyGridCellType.Cell
             };
             container.Add(cellInfo);
+            row.CellInfo = cellInfo;
 
-            if (!isExpandable)
+            if (!hasChildren)
             {
                 return;
             }
 
-            var expandable = propertyDescriptor.GetValue(target);
-            if (expandable == null || _expandableObjectCache.IsExists(expandable))
-            {
-                return;
-            }
-
-            _expandableObjectCache.Add(expandable);
-            var builder = new PropertyDescriptorBuilder(expandable);
+            var expandableValue = propertyDescriptor.GetValue(target)!;
+            _expandableObjectCache.Add(expandableValue);
+            var builder = new PropertyDescriptorBuilder(expandableValue);
             var children = builder.GetProperties().Cast<PropertyDescriptor>()
                 .Where(x => x.IsBrowsable && !x.IsDefined<IgnoreDataMemberAttribute>())
                 .ToList();
@@ -331,12 +437,47 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 
             foreach (var child in children)
             {
-                BuildPropertyRow(expandable, context, child, cellInfo, item, referencePath);
+                BuildPropertyRow(expandableValue, context, child, cellInfo, row, level + 1, referencePath);
             }
         }
         finally
         {
             referencePath.EndScope();
+        }
+    }
+
+    private void SetCategoriesExpanded(bool expanded)
+    {
+        foreach (var row in _categoryRows)
+        {
+            row.IsExpanded = expanded;
+            if (row.ExpandButton != null)
+            {
+                row.ExpandButton.IsChecked = expanded;
+            }
+        }
+
+        ApplyExpansionState();
+    }
+
+    private void ApplyExpansionState()
+    {
+        foreach (var row in _rows)
+        {
+            var ancestorsExpanded = true;
+            var parent = row.Parent;
+            while (parent != null)
+            {
+                if (!parent.IsExpanded)
+                {
+                    ancestorsExpanded = false;
+                    break;
+                }
+
+                parent = parent.Parent;
+            }
+
+            row.Container.IsVisible = ancestorsExpanded && row.CellInfo?.IsVisible != false;
         }
     }
 
@@ -391,5 +532,16 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
         {
             RefreshVisibilities(Owner.ViewModel.FilterPattern.FilterText);
         }
+    }
+
+    private sealed class RowInfo(Control container, RowInfo? parent, int level)
+    {
+        public Control Container { get; } = container;
+        public RowInfo? Parent { get; } = parent;
+        public int Level { get; } = level;
+        public bool IsExpanded { get; set; } = true;
+        public IPropertyGridCellInfo? CellInfo { get; set; }
+        public ToggleButton? ExpandButton { get; set; }
+        public List<RowInfo> Children { get; } = [];
     }
 }

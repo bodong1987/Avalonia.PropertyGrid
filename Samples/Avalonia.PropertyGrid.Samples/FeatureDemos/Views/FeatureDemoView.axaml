@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -65,6 +65,13 @@
                                       VerticalAlignment="Center"
                                       SelectedItem="{Binding #StylesPropertyGrid.CellEditAlignment, Mode=TwoWay}"
                                       ItemsSource="{Binding Source={x:Static apu:PropertyGridEnumValuesHelper.CellEditAlignmentTypeValues}}"
+                                      >
+                            </ComboBox>
+                            <TextBlock VerticalAlignment="Center" Margin="4" Text="{ll:Localize View_Type}"/>
+                            <ComboBox Margin="4"
+                                      VerticalAlignment="Center"
+                                      SelectedItem="{Binding #StylesPropertyGrid.ViewType, Mode=TwoWay}"
+                                      ItemsSource="{Binding Source={x:Static apu:PropertyGridEnumValuesHelper.PropertyGridViewTypeValues}}"
                                       >
                             </ComboBox>
                             <TextBlock VerticalAlignment="Center" Margin="4" Text="{ll:Localize Readonly}"></TextBlock>

@@ -20,6 +20,7 @@
     "Custom-PropertyGrid": "Custom",
     "Show_Property_Operation": "Show Property Operations",
     "CurrentPropertyDescription": "Current Property [{0}]{1}",
+    "View_Type": "View",
     "CellEdit_Alignment": "CellEdit Alignment",
     "ServiceDefaultView": "Service[Default View]",
     "ServiceVerticalView": "Service[Vertical View]",
