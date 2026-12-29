@@ -25,6 +25,8 @@ namespace Avalonia.PropertyGrid.Controls;
 /// </summary>
 public partial class PropertyGridTreeView : UserControl, IPropertyGridView
 {
+    private const double RowHeight = 32;
+
     private static readonly IBrush SeparatorBrush = new SolidColorBrush(Colors.Gray, 0.45);
     private static readonly IBrush CategoryBrush = new SolidColorBrush(Colors.Gray, 0.16);
 
@@ -164,7 +166,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
                 Background = CategoryBrush,
                 BorderBrush = SeparatorBrush,
                 BorderThickness = new Thickness(0, 0, 0, 1),
-                MinHeight = 24
+                MinHeight = RowHeight
             };
 
             var headerPanel = new StackPanel
@@ -338,7 +340,7 @@ public partial class PropertyGridTreeView : UserControl, IPropertyGridView
             {
                 BorderBrush = SeparatorBrush,
                 BorderThickness = new Thickness(0, 0, 0, 1),
-                MinHeight = 24
+                MinHeight = RowHeight
             };
 
             var grid = new Grid();
